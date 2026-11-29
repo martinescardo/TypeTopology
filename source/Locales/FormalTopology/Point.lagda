@@ -24,7 +24,7 @@ module Locales.FormalTopology.Point
 open import Locales.FormalTopology.Definition pt fe
 open import Locales.Frame pt fe hiding (⟨_⟩)
 open import MLTT.Spartan
--- open import Notation.CanonicalMap
+open import Notation.CanonicalMap
 open import Notation.UnderlyingType
 -- open import UF.Base
 open import UF.Powerset
@@ -82,6 +82,34 @@ module Formal-Point (𝒜 : Formal-Topology 𝓤) where
  Formal-Point = Σ F ꞉ 𝓟 ⟨ 𝒜 ⟩ , is-formal-point F holds
 
 \end{code}
+
+Named projections for the `Formal-Point` type.
+
+\begin{code}
+
+ underlying-subset-of-formal-point : Formal-Point → 𝓟 ⟨ 𝒜 ⟩
+ underlying-subset-of-formal-point (F , _) = F
+
+ instance
+  canonical-map-formal-point-underlying-subset
+   : Canonical-Map Formal-Point (𝓟 ⟨ 𝒜 ⟩)
+  ι {{canonical-map-formal-point-underlying-subset}} =
+   underlying-subset-of-formal-point
+
+ formal-point-is-inhabited : (ℱ : Formal-Point) → is-inhabitedₚ [ ℱ ] holds
+ formal-point-is-inhabited (_ , ι , _ , _) = ι
+
+ formal-point-is-downward-directed : (ℱ : Formal-Point)
+                                   → is-downward-directed [ ℱ ] holds
+ formal-point-is-downward-directed (_ , _ , δ , _) = δ
+
+ formal-point-is-completely-prime-wrt-covering
+  : (ℱ : Formal-Point) → is-completely-prime-wrt-covering [ ℱ ] holds
+ formal-point-is-completely-prime-wrt-covering (_ , _ , _ , θ) = θ
+
+\end{code}
+
+Lemmas about formal points.
 
 \begin{code}
 
