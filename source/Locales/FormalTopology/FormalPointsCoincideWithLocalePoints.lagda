@@ -112,8 +112,19 @@ module Formal-Points-And-Locale-Points (𝒜 : Formal-Topology 𝓤) where
            (λ i → (F i ∧ (i εₚ 𝟏[ 𝒪 Sat-𝒜 ])) holds)
       † (a , φ) = a , φ , ⋆
 
+    β₂ : closed-under-binary-meets Sat-𝒜 (formal-point-to-sat-point-map F) holds
+    β₂ U₁ U₂ p₁ p₂ = ∥∥-functor₂ † p₁ p₂
+     where
+      † : Sigma (Underlying-Type.⟨ Underlying-Type-Formal-Topology ⟩ 𝒜)
+           (λ i → (F i ∧ (i εₚ U₁)) holds) →
+           Sigma (Underlying-Type.⟨ Underlying-Type-Formal-Topology ⟩ 𝒜)
+           (λ i → (F i ∧ (i εₚ U₂)) holds) →
+           Sigma (Underlying-Type.⟨ Underlying-Type-Formal-Topology ⟩ 𝒜)
+           (λ i → (F i ∧ (i εₚ meet-of (𝒪 Sat-𝒜) U₁ U₂)) holds)
+      † (a₁ , μ₁) (a₂ , μ₂) = {!!} , {!!}
+
     β : closed-under-finite-meets Sat-𝒜 (formal-point-to-sat-point-map F) holds
-    β = {!!} , {!!}
+    β = β₁ , β₂
 
  sat-point-to-formal-point : Point Sat-𝒜 → Formal-Point
  sat-point-to-formal-point (F , p) =
