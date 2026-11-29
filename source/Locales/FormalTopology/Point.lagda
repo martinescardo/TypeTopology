@@ -76,6 +76,9 @@ module Formal-Point (𝒜 : Formal-Topology 𝓤) where
  is-formal-point F =
   is-inhabitedₚ F ∧ is-downward-directed F ∧ is-completely-prime-wrt-covering F
 
+ Formal-Point : 𝓤 ⁺  ̇
+ Formal-Point = Σ F ꞉ 𝓟 ⟨ 𝒜 ⟩ , is-formal-point F holds
+
 \end{code}
 
 \begin{code}
