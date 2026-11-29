@@ -58,7 +58,9 @@ module Formal-Point (𝒜 : Formal-Topology 𝓤) where
  is-downward-directed : 𝓟 ⟨ 𝒜 ⟩ → Ω 𝓤
  is-downward-directed U =
   Ɐ u₁ u₂ ꞉ ⟨ 𝒜 ⟩ ,
-   Ǝₚ u₃ ꞉ ⟨ 𝒜 ⟩ , (u₃ ∈ₚ U ∧ u₃ ≤[ P𝒜 ] u₁ ∧ u₃ ≤[ P𝒜 ] u₂)
+   u₁ ∈ₚ U ⇒
+    u₂ ∈ₚ U ⇒
+     Ǝₚ u₃ ꞉ ⟨ 𝒜 ⟩ , (u₃ ∈ₚ U ∧ u₃ ≤[ P𝒜 ] u₁ ∧ u₃ ≤[ P𝒜 ] u₂)
 
  is-completely-prime-wrt-covering : 𝓟 ⟨ 𝒜 ⟩ → Ω (𝓤 ⁺)
  is-completely-prime-wrt-covering F =
