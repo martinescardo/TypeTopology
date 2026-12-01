@@ -159,10 +159,8 @@ import Games.Alternative                           -- (10)
 
 The above files depend on the following:
 
-\begin{code}
-
-import DiscreteGraphicMonoids.index
-import MonadOnTypes.index
-import RelativeMonadOnStructuredTypes.index
+ DiscreteGraphicMonoids.index
+ MonadOnTypes.index
+ RelativeMonadOnStructuredTypes.index
 
 \end{code}
