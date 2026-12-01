@@ -48,7 +48,7 @@ open import UF.FunExt
 
 \end{code}
 
-In our of our main examples, ρ will be "finite linear order structure".
+In our main examples, ρ will be "finite linear order structure".
 
 \begin{code}
 
