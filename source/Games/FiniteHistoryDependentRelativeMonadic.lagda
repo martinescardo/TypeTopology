@@ -104,8 +104,9 @@ monoid".)
 
 Example 2. Same S as the previous example, but with 𝕋 the monad of
 sorted lists without repetitions. One possible implementation of 𝕋 is
-with T X = X → 𝟚. This will be efficient if the sets of moves as small
-enough. (It would be nice to test these two examples in practice.)
+with T X = X → 𝟚. This will be efficient if the sets of moves are
+small enough. (It would be nice to test these two examples in
+practice.)
 
 The types of trees with JT and KT structure.
 
