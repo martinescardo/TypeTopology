@@ -507,3 +507,26 @@ boolean-groups-are-abelian (G , _·_ , _ , a , e , ln , rn , _) =
  boolean-groups-are-abelian' _·_ e a ln rn
 
 \end{code}
+
+Added by Martin Escardo on 2nd December 2026. Left multiplication by a
+group element is left-cancellable.
+
+\begin{code}
+
+left-mult-is-lc : (G : Group 𝓤) (g : ⟨ G ⟩)
+                → left-cancellable (λ x → g ·⟨ G ⟩ x)
+left-mult-is-lc G g {x} {y} q =
+ x                      ＝⟨ (unit-left G x)⁻¹ ⟩
+ e⟨ G ⟩ ·⟨ G ⟩ x        ＝⟨ ap (λ - → - ·⟨ G ⟩ x) ((inv-left G g)⁻¹) ⟩
+ (g' ·⟨ G ⟩ g) ·⟨ G ⟩ x ＝⟨ assoc G g' g x ⟩
+ g' ·⟨ G ⟩ (g ·⟨ G ⟩ x) ＝⟨ ap (λ - → g' ·⟨ G ⟩ -) q ⟩
+ g' ·⟨ G ⟩ (g ·⟨ G ⟩ y) ＝⟨ (assoc G g' g y)⁻¹ ⟩
+ (g' ·⟨ G ⟩ g) ·⟨ G ⟩ y ＝⟨ ap (λ - → - ·⟨ G ⟩ y) (inv-left G g) ⟩
+ e⟨ G ⟩ ·⟨ G ⟩ y        ＝⟨ unit-left G y ⟩
+ y                      ∎
+ where
+  g' = inv G g
+
+\end{code}
+
+TODO. When needed, also prove that it is an equivalence.
