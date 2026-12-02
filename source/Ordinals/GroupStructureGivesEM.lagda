@@ -31,6 +31,19 @@ double negation elimination follows, and with it excluded middle. A
 group structure provides such a map, namely left multiplication by
 ⊥ · ⊤⁻¹, respectively 𝟘ₒ · 𝟙ₒ⁻¹.
 
+This argument is that of Section 3.2 of
+
+  Auke B. Booij, Martín H. Escardó, Peter LeFanu Lumsdaine and
+  Michael Shulman. Parametricity, automorphisms of the universe, and
+  excluded middle. TYPES 2016 post-proceedings.
+  https://arxiv.org/abs/1701.05617
+
+which derives excluded middle from any left-cancellable endomap of
+the universe that takes 𝟙 to 𝟘, adapted here to the types of
+propositions and of ordinals. The step from propositions-as-negations
+to excluded middle is all-props-negative-gives-EM in
+UF.ClassicalLogic.
+
 \begin{code}
 
 {-# OPTIONS --safe --without-K #-}
@@ -55,22 +68,25 @@ module _ (fe : Fun-Ext) (pe : propext 𝓤) where
                                → left-cancellable f
                                → f ⊤ ＝ ⊥
                                → EM 𝓤
- lc-map-taking-⊤-to-⊥-gives-EM f lc μ = DNE-gives-EM fe δ
+ lc-map-taking-⊤-to-⊥-gives-EM f lc μ = all-props-negative-gives-EM fe ϕ
   where
-   I : (P : Ω 𝓤) → P holds → ¬ (f P holds)
-   I P p = equal-⊥-gives-fails (f P)
-            (f P ＝⟨ ap f (holds-gives-equal-⊤ pe fe P p) ⟩
+   ϕ : (P : 𝓤 ̇ ) → is-prop P → Σ Q ꞉ 𝓤 ̇ , (P ↔ ¬ Q)
+   ϕ P i = f p holds , I , II
+    where
+     p : Ω 𝓤
+     p = (P , i)
+
+     I : P → ¬ (f p holds)
+     I h = equal-⊥-gives-fails (f p)
+            (f p ＝⟨ ap f (holds-gives-equal-⊤ pe fe p h) ⟩
              f ⊤ ＝⟨ μ ⟩
              ⊥   ∎)
 
-   II : (P : Ω 𝓤) → ¬ (f P holds) → P holds
-   II P ν = equal-⊤-gives-holds P
-             (lc (f P ＝⟨ fails-gives-equal-⊥ pe fe (f P) ν ⟩
+     II : ¬ (f p holds) → P
+     II ν = equal-⊤-gives-holds p
+             (lc (f p ＝⟨ fails-gives-equal-⊥ pe fe (f p) ν ⟩
                   ⊥   ＝⟨ μ ⁻¹ ⟩
                   f ⊤ ∎))
-
-   δ : DNE 𝓤
-   δ P i ν = II (P , i) (λ h → ν (λ p → I (P , i) p h))
 
  group-structure-on-Ω-gives-EM : Group-structure (Ω 𝓤) → EM 𝓤
  group-structure-on-Ω-gives-EM gs =
@@ -125,10 +141,11 @@ module _ (ua : Univalence) where
                                  → left-cancellable f
                                  → f 𝟙ₒ ＝ 𝟘ₒ
                                  → EM 𝓤
- lc-map-taking-𝟙ₒ-to-𝟘ₒ-gives-EM {𝓤} f lc μ = DNE-gives-EM fe' δ
+ lc-map-taking-𝟙ₒ-to-𝟘ₒ-gives-EM {𝓤} f lc μ =
+  all-props-negative-gives-EM fe' ϕ
   where
-   δ : DNE 𝓤
-   δ P i ν = II (λ h → ν (λ p → I p h))
+   ϕ : (P : 𝓤 ̇ ) → is-prop P → Σ Q ꞉ 𝓤 ̇ , (P ↔ ¬ Q)
+   ϕ P i = ⟨ f Pₒ ⟩ , I , II
     where
      Pₒ : Ordinal 𝓤
      Pₒ = prop-ordinal P i
@@ -140,10 +157,10 @@ module _ (ua : Univalence) where
              𝟘ₒ   ∎)
 
      II : ¬ ⟨ f Pₒ ⟩ → P
-     II ν' = transport ⟨_⟩ (q ⁻¹) ⋆
+     II ν = transport ⟨_⟩ (q ⁻¹) ⋆
       where
        q : Pₒ ＝ 𝟙ₒ
-       q = lc (f Pₒ ＝⟨ empty-gives-equal-𝟘ₒ (f Pₒ) ν' ⟩
+       q = lc (f Pₒ ＝⟨ empty-gives-equal-𝟘ₒ (f Pₒ) ν ⟩
                𝟘ₒ   ＝⟨ μ ⁻¹ ⟩
                f 𝟙ₒ ∎)
 
