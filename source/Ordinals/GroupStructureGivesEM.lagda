@@ -81,15 +81,15 @@ module _ (fe : Fun-Ext) (pe : propext 𝓤) where
 
    _·_ = multiplication G
 
-   t w : Ω 𝓤
-   t = inv G ⊤
-   w = ⊥ · t
+   ⊤⁻¹ w : Ω 𝓤
+   ⊤⁻¹ = inv G ⊤
+   w   = ⊥ · ⊤⁻¹
 
    key : w · ⊤ ＝ ⊥
-   key = (⊥ · t) · ⊤ ＝⟨ assoc G ⊥ t ⊤ ⟩
-         ⊥ · (t · ⊤) ＝⟨ ap (⊥ ·_) (inv-left G ⊤) ⟩
-         ⊥ · unit G  ＝⟨ unit-right G ⊥ ⟩
-         ⊥           ∎
+   key = (⊥ · ⊤⁻¹) · ⊤ ＝⟨ assoc G ⊥ ⊤⁻¹ ⊤ ⟩
+         ⊥ · (⊤⁻¹ · ⊤) ＝⟨ ap (⊥ ·_) (inv-left G ⊤) ⟩
+         ⊥ · unit G    ＝⟨ unit-right G ⊥ ⟩
+         ⊥             ∎
 
 \end{code}
 
@@ -158,14 +158,14 @@ module _ (ua : Univalence) where
 
    _·_ = multiplication G
 
-   t w : Ordinal 𝓤
-   t = inv G 𝟙ₒ
-   w = 𝟘ₒ · t
+   𝟙ₒ⁻¹ w : Ordinal 𝓤
+   𝟙ₒ⁻¹ = inv G 𝟙ₒ
+   w   = 𝟘ₒ · 𝟙ₒ⁻¹
 
    key : w · 𝟙ₒ ＝ 𝟘ₒ
-   key = (𝟘ₒ · t) · 𝟙ₒ ＝⟨ assoc G 𝟘ₒ t 𝟙ₒ ⟩
-         𝟘ₒ · (t · 𝟙ₒ) ＝⟨ ap (𝟘ₒ ·_) (inv-left G 𝟙ₒ) ⟩
-         𝟘ₒ · unit G   ＝⟨ unit-right G 𝟘ₒ ⟩
-         𝟘ₒ            ∎
+   key = (𝟘ₒ · 𝟙ₒ⁻¹) · 𝟙ₒ ＝⟨ assoc G 𝟘ₒ 𝟙ₒ⁻¹ 𝟙ₒ ⟩
+         𝟘ₒ · (𝟙ₒ⁻¹ · 𝟙ₒ) ＝⟨ ap (𝟘ₒ ·_) (inv-left G 𝟙ₒ) ⟩
+         𝟘ₒ · unit G     ＝⟨ unit-right G 𝟘ₒ ⟩
+         𝟘ₒ              ∎
 
 \end{code}
