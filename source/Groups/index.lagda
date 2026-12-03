@@ -1,6 +1,4 @@
-Ettore Aldrovandi, Keri D'Angelo, Marc Bezem, Lane Biocini, Thierry Coquand,
-Peter Dybjer and Martin Escardo
-2022-2026.
+Aldrovandi, D'Angelo, Bezem, Biocini, Coquand, Dybjer and Escardo, 2022-2026.
 
 \begin{code}
 
