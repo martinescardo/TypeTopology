@@ -17,6 +17,7 @@ import gist.Ackermann
 import gist.DependentlyTypedTensors
 import gist.Hydra                         -- by Alice Laroche
 import gist.InjectivesVersusAlgebras
+import gist.InjectivityAndGroupStructure
 import gist.IntervalObject
 import gist.MajoritiesOnlyActOnSets
 import gist.ThereAreNoHigherSemilattices
