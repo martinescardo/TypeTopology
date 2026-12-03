@@ -12,6 +12,7 @@ The main files linked from this file.
    Various.LawvereFPT-Generalized    24th - 25th June 2026
    EGroups.index                     July 2026
    Ordinals.GroupStructureGivesEM    2nd December 2026
+   Groups.GroupStructureGivesEM      3rd December 2026
 
 
 This is an Agda companion for the paper
@@ -48,8 +49,9 @@ univalence. However, the TypeTopology repository is careful to
 minimize the number of assumptions for each result, and readers
 interested in such foundational issues can follow the definitions
 given here to find out exactly what assumptions each result uses. The
-entries that use set quotients take them as a parameter. For the
-result on the set truncation of the universe we refer to
+entries that use set quotients take them as a parameter, and so does
+the entry that uses set truncations. For the result that the set
+truncation of the universe has no copy in the universe, we refer to
 UF.Size-TruncatedConnected.
 
 \begin{code}
@@ -87,6 +89,7 @@ open PropositionalTruncation pt
 
 open import MLTT.List using (List ; [])
       renaming (_∷_ to _•_ ; _++_ to _◦_)
+open import Notation.Decimal
 open import UF.ClassicalLogic using (EM)
 open import UF.Embeddings
 open import UF.Equiv hiding (_≅_)
@@ -95,6 +98,8 @@ open import UF.Sets
 open import UF.Size
 open import UF.SmallnessProperties
 open import UF.SubtypeClassifier using (Ω)
+open import UF.Truncations using (general-truncations-exist)
+open import UF.TruncationLevels using (Decimal-ℕ-to-ℕ₋₂)
 open import UF.UniverseEmbedding
 open import UF.Universes using (universes-are-not-sets)
 
@@ -123,6 +128,7 @@ open import Ordinals.WellOrderTransport using (transfer-structure ;
                                                resizable-order)
 
 open import Groups.Free
+open import Groups.GroupStructureGivesEM ua
 open import Groups.Type renaming (⟨_⟩ to ⟪_⟫)
 open import Quotient.Type using (general-set-quotients-exist ;
                                  set-quotients-exist ;
@@ -140,8 +146,6 @@ import EGroups.Type
 import Groups.Large
 import Iterative.Sets
 import Iterative.Sets-Addendum
-import Ordinals.GroupStructureGivesEM
-import Ordinals.Propositions
 import Quotient.Effectivity
 import Quotient.FromSetReplacement
 import Quotient.GivesSetReplacement
@@ -544,48 +548,39 @@ Examples-5-2-5' = examples.type-of-ordinals-has-Monoid-structure
 
 \end{code}
 
-Section 6. Any group structure on the type of ordinals gives excluded
-middle
+Section 6. Group structures that give excluded middle
 
 Labels: Section 6 = sec:group-structure-on-ordinals.
 
 The lemma and the theorem of this section live in the module
-Ordinals.GroupStructureGivesEM, whose ordinal half takes univalence as
-a parameter, and the entries below apply its qualified names to it.
-The entries of the two claims that come first also use prop-ordinal of
-Ordinals.Arithmetic and holds-gives-equal-𝟙ₒ of Ordinals.Propositions.
+Groups.GroupStructureGivesEM, which takes univalence as a parameter. The
+entry on the set truncation of the universe also takes the existence of
+truncations as a parameter.
 
 \begin{code}
 
--- claim propositions-are-ordinals
-Prose-propositions-are-ordinals : (P : 𝓤 ̇ ) → is-prop P → Ordinal 𝓤
-Prose-propositions-are-ordinals = prop-ordinal
-
--- claim one-and-zero
-Prose-one-and-zero : ((P : 𝓤 ̇ ) (i : is-prop P)
-                         → (P → prop-ordinal P i ＝ 𝟙ₒ)
-                         × (prop-ordinal P i ＝ 𝟙ₒ → P))
-                   × ((β : Ordinal 𝓤)
-                         → (¬ ⟨ β ⟩ → β ＝ 𝟘ₒ)
-                         × (β ＝ 𝟘ₒ → ¬ ⟨ β ⟩))
-Prose-one-and-zero {𝓤} =
- (λ P i → Ordinals.Propositions.holds-gives-equal-𝟙ₒ ua i ,
-          (λ q → transport ⟨_⟩ (q ⁻¹) ⋆)) ,
- (λ β → Ordinals.GroupStructureGivesEM.empty-gives-equal-𝟘ₒ ua β ,
-        Ordinals.GroupStructureGivesEM.equal-𝟘ₒ-gives-empty ua β)
-
--- lem:lc-map-on-ordinals
-Lemma-6-1 : (f : Ordinal 𝓤 → Ordinal 𝓤)
-          → left-cancellable f
-          → f 𝟙ₒ ＝ 𝟘ₒ
+-- lem:group-structure-em
+Lemma-6-1 : {X : 𝓥 ̇ } (x₀ x₁ : X)
+          → ((x : X) → ¬¬ (x ＝ x₀) → x ＝ x₀)
+          → (ι : (P : 𝓤 ̇ ) → is-prop P → X)
+          → ((P : 𝓤 ̇ ) (i : is-prop P) → P ↔ (ι P i ＝ x₁))
+          → Group-structure X
           → EM 𝓤
-Lemma-6-1 {𝓤} =
- Ordinals.GroupStructureGivesEM.lc-map-taking-𝟙ₒ-to-𝟘ₒ-gives-EM ua
+Lemma-6-1 = group-structure-gives-EM
 
--- thm:group-structure-on-ordinals
-Theorem-6-2 : Group-structure (Ordinal 𝓤) → EM 𝓤
-Theorem-6-2 {𝓤} =
- Ordinals.GroupStructureGivesEM.group-structure-on-ordinals-gives-EM ua
+-- thm:group-structures-em (1), item:em-ordinals
+Theorem-6-2-1 : Group-structure (Ordinal 𝓤) → EM 𝓤
+Theorem-6-2-1 = group-structure-on-ordinals-gives-EM
+
+-- thm:group-structures-em (2), item:em-iterative-sets
+Theorem-6-2-2 : Group-structure (Iterative.Sets.𝕍 ua 𝓤) → EM 𝓤
+Theorem-6-2-2 = group-structure-on-𝕍-gives-EM
+
+-- thm:group-structures-em (3), item:em-set-truncation
+Theorem-6-2-3 : (te : general-truncations-exist fe')
+              → Group-structure (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0)
+              → EM 𝓤
+Theorem-6-2-3 te = group-structure-on-set-truncation-of-universe-gives-EM te
 
 \end{code}
 
