@@ -548,7 +548,7 @@ Examples-5-2-5' = examples.type-of-ordinals-has-Monoid-structure
 
 \end{code}
 
-Section 6. Group structures that give excluded middle
+Section 6. Types whose group structures give excluded middle
 
 Labels: Section 6 = sec:group-structure-on-ordinals.
 
