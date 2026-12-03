@@ -186,3 +186,8 @@ module _ (ua : Univalence) where
          𝟘ₒ              ∎
 
 \end{code}
+
+Added 3rd December 2026. The file Groups.GroupStructureGivesEM
+formulates a lemma that isolates what is needed of the type of ordinals
+in the above argument, and applies it to the type of ordinals, to the
+type of iterative sets and to the set truncation of the universe.
