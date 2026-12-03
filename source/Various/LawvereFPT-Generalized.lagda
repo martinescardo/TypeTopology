@@ -1,5 +1,8 @@
 Martin Escardo, 24-25 June 2026.
 
+Modified 3rd December 2026 to use type equivalence, rather than
+retracts, in the application to universes.
+
 This file answers a question posed in Various.LawvereFPT by myself on
 12th October 2018, specifically in the module generalized-Coquand,
 regarding whether a certain diagonalization construction could be
@@ -54,6 +57,13 @@ May 2026, before us, called (⋆⋆) in his post https://mathoverflow.net/a/5111
 
 Communicated by him to me on 26th June after I publicly distributed this file:
 https://mathstodon.xyz/deck/@jameshanson/116816664171797522
+
+Added 3rd December 2026. Sridhar Ramesh already had the second
+generalization in 2023, as Corollary 4.14, called "Relatedly-Fixed
+Point Theorem", of his PhD dissertation "Introspective Theories and
+Geminal Categories", https://escholarship.org/uc/item/3mn0c475 , which
+is mentioned in another answer to the same mathoverflow question.
+End of addition.
 
 \begin{code}
 
@@ -135,26 +145,25 @@ private
 \end{code}
 
 For the module generalized-Coquand-streamlined below, we use the
-following particular case, where B ≈ C is taken to be "C is a retract
-of B".
+following particular case, where B ≈ C is taken to be the type B ≃ C
+of equivalences.
 
 \begin{code}
 
-open import UF.Retracts
+open import UF.Equiv
 
-LFPT-with-retract-relation
+LFPT-with-equivalence
  : {A : 𝓤 ̇ }
    (r : A → (A → 𝓥 ̇ ))
    (s : (A → 𝓥 ̇ ) → A)
- → ((g : A → 𝓥 ̇ ) (a : A) → retract g a of (r ∘ s) g a)
- → (f : 𝓥 ̇ → 𝓥 ̇ ) → Σ B ꞉ 𝓥 ̇ , retract f B of B
-LFPT-with-retract-relation {𝓤} {𝓥} {A}
- = relational-LFPT A (𝓥 ̇ )
-    (λ (B C : 𝓥 ̇ ) → retract C of B)
+ → ((g : A → 𝓥 ̇ ) (a : A) → r (s g) a ≃ g a)
+ → (f : 𝓥 ̇ → 𝓥 ̇ ) → Σ B ꞉ 𝓥 ̇ , B ≃ f B
+LFPT-with-equivalence {𝓤} {𝓥} {A}
+ = relational-LFPT A (𝓥 ̇ ) _≃_
 
 \end{code}
 
-We now develop the second generalization. In order the have the
+We now develop the second generalization. In order to have the
 existential quantifier available, we need to assume the existence of
 propositional truncations.
 
@@ -174,7 +183,7 @@ module _ (pt : propositional-truncations-exist) where
 
 \end{code}
 
-We define (single) pointwise equality as follows.
+We define (single) pointwise relationship as follows.
 
 \begin{code}
 
@@ -213,27 +222,24 @@ motivation. The argument assumes W types in our type theory.
 
 module generalized-Coquand-streamlined where
 
+ open import UF.EquivalenceExamples
+ open import UF.Retracts
  open import W.Type
- open import UF.Base
- open import UF.Equiv
 
 \end{code}
 
 We begin by showing that certain assumptions are together impossible,
 by using two applications of the fixed point theorem, where the first
 one is the generalization and the second one is the original (to show
-that no type is logically equivalent to its own negation).
+that no type is logically equivalent to its own negation). We use the
+same names as in the module generalized-Coquand for the conclusions,
+which start from Lemma₂.
 
 \begin{code}
 
- Lemma₀ : (U  : 𝓤 ̇ )
-          (R  : U → 𝓤 ̇ )
-          (S  : 𝓤 ̇ → U)
-          (ρ  : (X : 𝓤 ̇ ) → R (S X) → X)
-          (σ  : (X : 𝓤 ̇ ) → X → R (S X))
-          (ρσ : (X : 𝓤 ̇ ) → ρ X ∘ σ X ∼ id)
-        → 𝟘
- Lemma₀ {𝓤} U R S ρ σ ρσ = III
+ Lemma₂ : (U : 𝓤 ̇ ) (R : U → 𝓤 ̇ ) (S : 𝓤 ̇ → U)
+        → ¬ ((X : 𝓤 ̇ ) → R (S X) ≃ X)
+ Lemma₂ {𝓤} U R S ρ = III
   where
    A : 𝓤 ̇
    A = W U R
@@ -257,56 +263,33 @@ Notice that, by definition, fiber φ a = Σ x ꞉ R u , φ x ＝ a.
 
 For g : A → 𝓤, we have that the type Σ a ꞉ A , g a (abbreviated Σ g)
 lives in 𝓤, and hence we can apply S to get a point of the type U. We
-have that ρ (Σ g) : R (S (Σ g)) → Σ g, and so post-composition with
-the first projection gives a function R (S (Σ g)) → A
+have the equivalence ρ (Σ g) : R (S (Σ g)) ≃ Σ g, and so
+post-composition with the first projection gives a function
+R (S (Σ g)) → A.
 
 \begin{code}
 
    s : (A → 𝓤 ̇ ) → A
-   s g = ssup (S (Σ g)) (pr₁ ∘ ρ (Σ g))
+   s g = ssup (S (Σ g)) (pr₁ ∘ ⌜ ρ (Σ g) ⌝)
 
-   rs : (g : A → 𝓤 ̇ ) (a : A) → retract g a of r (s g) a
-   rs g a = 𝓻 , 𝓼 , 𝓻𝓼
-    where
-     𝓻 : r (s g) a → g a
-     𝓻 (u , e) = transport g e (pr₂ (ρ (Σ g) u))
+   rs : (g : A → 𝓤 ̇ ) (a : A) → r (s g) a ≃ g a
+   rs g a =
+    r (s g) a                    ≃⟨by-definition⟩
+    fiber (pr₁ ∘ ⌜ ρ (Σ g) ⌝) a  ≃⟨ i ⟩
+    fiber pr₁ a                  ≃⟨ ii ⟩
+    g a                          ■
+     where
+      i  = precomposition-with-equiv-does-not-change-fibers (ρ (Σ g)) pr₁ a
+      ii = pr₁-fiber-equiv a
 
-     𝓼 : g a → r (s g) a
-     𝓼 y = σ (Σ g) (a , y) , ap pr₁ (ρσ (Σ g) (a , y))
+   I : Σ B ꞉ 𝓤 ̇ , B ≃ ¬ B
+   I = LFPT-with-equivalence r s rs ¬_
 
-     𝓻𝓼 : (y : g a) → 𝓻 (𝓼 y) ＝ y
-     𝓻𝓼 y =
-      𝓻 (𝓼 y)                                                         ＝⟨refl⟩
-      transport g (ap pr₁ (ρσ (Σ g) ay)) (pr₂ (ρ (Σ g) (σ (Σ g) ay))) ＝⟨ i ⟩
-      transport (g ∘ pr₁) (ρσ (Σ g) ay) (pr₂ (ρ (Σ g) (σ (Σ g) ay)))  ＝⟨ ii ⟩
-      pr₂ ay                                                          ＝⟨refl⟩
-      y                                                               ∎
-       where
-        ay : Σ g
-        ay = (a , y)
-
-        i  = (transport-ap g pr₁ (ρσ (Σ g) ay))⁻¹
-        ii = apd pr₂ (ρσ (Σ g) ay)
-
-   I : Σ B ꞉ 𝓤 ̇ , retract ¬ B of B
-   I = LFPT-with-retract-relation r s rs ¬_
-
-   II : ¬ (Σ B ꞉ 𝓤 ̇ , retract ¬ B of B)
-   II (B , (f , g , _)) = not-equivalent-to-own-negation'' (f , g)
+   II : ¬ (Σ B ꞉ 𝓤 ̇ , B ≃ ¬ B)
+   II (B , e) = not-equivalent-to-own-negation'' (⌜ e ⌝ , ⌜ e ⌝⁻¹)
 
    III : 𝟘
    III = II I
-
- Lemma₁ : (U : 𝓤 ̇ ) (R : U → 𝓤 ̇ ) (S : 𝓤 ̇ → U)
-        → ¬ ((X : 𝓤 ̇ ) → retract X of R (S X))
- Lemma₁ U R S ρ = Lemma₀ U R S
-                   (λ X → retraction (ρ X))
-                   (λ X → section (ρ X))
-                   (λ X → retract-condition (ρ X))
-
- Lemma₂ : (U : 𝓤 ̇ ) (R : U → 𝓤 ̇ ) (S : 𝓤 ̇ → U)
-        → ¬ ((X : 𝓤 ̇ ) → R (S X) ≃ X)
- Lemma₂ U R S e = Lemma₁ U R S (λ X → ≃-gives-▷ (e X))
 
  Lemma₃ : (U : 𝓤 ̇ ) (R : U → 𝓤 ̇ ) (S : 𝓤 ̇ → U)
         → ¬ ((X : 𝓤 ̇ ) → R (S X) ＝ X)
@@ -328,10 +311,10 @@ the first projection gives a function R (S (Σ g)) → A
 
 A variation of this argument was used originally by Coquand to show
 that type theory with a judgment Type:Type is inconsistent [1]. This
-corresponds to the above theorem, which says that no type in a type a
+corresponds to the above theorem, which says that no type in a
 universe is equivalent to the universe. We originally developed this
 modification on 12 October 2018 in the file Various.LawvereFPT.
 
   [1] Thierry Coquand, The paradox of trees in type theory
-      BIT Numerical Mathematics, March 1992, Volume 32, Issue , pp 10–14
+      BIT Numerical Mathematics, March 1992, Volume 32, Issue 1, pp 10–14
       https://pdfs.semanticscholar.org/f2f3/30b27f1d7ca99c2550f96581a4400c209ef8.pdf

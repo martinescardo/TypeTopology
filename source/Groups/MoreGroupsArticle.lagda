@@ -9,6 +9,7 @@ The main files linked from this file.
    Groups.Free                       January - February 2021
    Relations.ChurchRosser            3rd February 2021
    Groups.Large                      15th February 2021
+   Various.LawvereFPT-Generalized    24th - 25th June 2026
    EGroups.index                     July 2026
    Ordinals.GroupStructureGivesEM    2nd December 2026
 
@@ -100,9 +101,8 @@ open import UF.Universes using (universes-are-not-sets)
 open import EGroups.Setoid using (Setoid ; is-setoid-map ; _≅ˢ_)
                            renaming (∣_∣ to ∣_∣ˢ)
 
-open import Various.LawvereFPT using (lfix ; _is-section·-of_ ;
-                                      module retract-version ;
-                                      module generalized-Coquand)
+open import Various.LawvereFPT-Generalized
+             using (relational-LFPT ; module generalized-Coquand-streamlined)
 
 open import Ordinals.Arithmetic fe using (_+ₒ_ ; 𝟘ₒ ; 𝟙ₒ ; prop-ordinal)
 open import Ordinals.AdditionProperties ua
@@ -226,17 +226,17 @@ Prose-lift-is-a-copy = Lift-≃
 
 -- lem:lawvere-retract
 Lemma-3-1 : {A : 𝓤 ̇ } {X : 𝓥 ̇ }
+            (_≈_ : X → X → 𝓦 ̇ )
             (r : A → (A → X))
             (s : (A → X) → A)
-          → s is-section·-of r
-          → (f : X → X) → Σ x ꞉ X , x ＝ f x
-Lemma-3-1 r s rs f = lfix r s f ,
-                     retract-version.lfix-is-fixed-point r s rs f
+          → ((g : A → X) (a : A) → r (s g) a ≈ g a)
+          → (f : X → X) → Σ x ꞉ X , x ≈ f x
+Lemma-3-1 {𝓤} {𝓥} {𝓦} {A} {X} = relational-LFPT A X
 
 -- lem:universe-not-retract
 Lemma-3-2 : (A : 𝓤 ̇ ) (S : 𝓤 ̇ → A) (T : A → 𝓤 ̇ )
-            → ¬ ((X : 𝓤 ̇ ) → T (S X) ＝ X)
-Lemma-3-2 A S T = generalized-Coquand.Lemma₃ A T S
+          → ¬ ((X : 𝓤 ̇ ) → T (S X) ≃ X)
+Lemma-3-2 A S T = generalized-Coquand-streamlined.Lemma₂ A T S
 
 -- thm:universe-no-copy
 Theorem-3-3 : ¬ ((𝓤 ̇ ) is 𝓤 small)
