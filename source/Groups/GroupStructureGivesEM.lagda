@@ -206,8 +206,6 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
   ∣_∣₀ : 𝓤 ̇ → ∥𝓤∥₀
   ∣ X ∣₀ = ∣ X ∣[ 0 ]
 
-
-
   sets-are-0-truncated : {Y : 𝓥 ̇ } → is-set Y → Y is 0 truncated
   sets-are-0-truncated Y-is-set x y = is-prop-implies-is-prop' Y-is-set
 
