@@ -6,6 +6,8 @@ Modifications made by Ian Ray on 7 January 2025.
 
 Modification made by Ian Ray on 17 August 2025.
 
+Minor addition made by Martin Escardo, 4 December 2026.
+
 We develop some results that relate size, truncation and connectedness from
 the following paper:
 [1] Christensen, J.D. (2024), Non-accessible localizations.
@@ -133,6 +135,38 @@ local-smallness-is-closed-under-truncation {_} {X} {succ n} ua X-loc-small
              (local-smallness-is-closed-under-truncation ua (X-loc-small x y)))
 
 \end{code}
+
+Added by Martin Escardo, 4 December 2026. The truncations at successor
+levels also preserve local smallness in the sense of the file UF.Size,
+which says that the identity types are small. In particular, the set
+truncation of the universe 𝓥 is locally small. It is also large, assuming
+replacement, which was already proved by Ian Ray further down in this
+file, as set-truncation-of-universe-is-large.
+
+\begin{code}
+
+truncations-of-locally-small-types-are-locally-small
+ : {X : 𝓤 ̇ } {n : ℕ₋₂}
+ → Univalence
+ → X is-locally 𝓥 small
+ → ∥ X ∥[ n + 1 ] is-locally 𝓥 small
+truncations-of-locally-small-types-are-locally-small {𝓤} {X} {n} ua X-ls =
+ ∥∥ₙ-ind₂ (λ u v → (u ＝ v) is 𝓥 small)
+          (λ u v → props-are-truncated pt (being-small-is-prop ua (u ＝ v) 𝓥))
+          (λ x y → smallness-closed-under-≃
+                    (truncations-of-small-types-are-small (X-ls x y))
+                    (eliminated-trunc-identity-char (ua 𝓤)))
+
+set-truncation-of-universe-is-locally-small
+ : Univalence
+ → is-locally-small ∥ 𝓥 ̇ ∥[ 0 ]
+set-truncation-of-universe-is-locally-small ua =
+ truncations-of-locally-small-types-are-locally-small ua
+  (universes-are-locally-small (ua 𝓥))
+
+\end{code}
+
+End of addition.
 
 Many of the results in [1] follow from a fact that some call the type theoretic
 axiom of replacement. It states that given a small type A, a locally small type
