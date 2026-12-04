@@ -146,6 +146,7 @@ import Iterative.Sets
 import Iterative.Sets-Addendum
 import Quotient.Effectivity
 import Quotient.FromSetReplacement
+import Quotient.GivesPropTrunc
 import Quotient.GivesSetReplacement
 import Quotient.Large
 import UF.Size-TruncatedConnected
@@ -236,6 +237,11 @@ Prose-quotient-induction sq ≋ i h y =
  general-set-quotients-exist./-induction sq ≋ i h y
 
 -- claim quotient-instances
+Prose-quotient-instances-∥∥ : set-quotients-exist
+                            → propositional-truncations-exist
+Prose-quotient-instances-∥∥ sq =
+ Quotient.GivesPropTrunc.propositional-truncations-from-set-quotients sq fe'
+
 Prose-quotient-instances : (sq : set-quotients-exist) → are-effective sq
 Prose-quotient-instances = Quotient.Effectivity.effectivity fe' pe'
 
