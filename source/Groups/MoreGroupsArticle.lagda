@@ -49,10 +49,8 @@ univalence. However, the TypeTopology repository is careful to
 minimize the number of assumptions for each result, and readers
 interested in such foundational issues can follow the definitions
 given here to find out exactly what assumptions each result uses. The
-entries that use set quotients take them as a parameter, and so does
-the entry that uses set truncations. For the result that the set
-truncation of the universe has no copy in the universe, we refer to
-UF.Size-TruncatedConnected.
+entries that use set quotients take them as a parameter, and so do
+the entries that use set truncations and replacement.
 
 \begin{code}
 
@@ -150,6 +148,7 @@ import Quotient.Effectivity
 import Quotient.FromSetReplacement
 import Quotient.GivesSetReplacement
 import Quotient.Large
+import UF.Size-TruncatedConnected
 
 \end{code}
 
@@ -324,7 +323,9 @@ Proposition-3-5-ua''' = Lift-is-not-equiv
 
 Section 4. More sets in the next universe
 
-Labels: Section 4 = sec:more-sets.
+Labels: Section 4 = sec:more-sets,
+Section 4.4 = sec:iterative-sets,
+Section 4.5 = sec:set-truncation-of-universe.
 
 \begin{code}
 
@@ -439,30 +440,6 @@ Lemma-4-12' X α 𝕗 r = refl
 Theorem-4-13 : ¬ (Ordinal 𝓤 is 𝓤 small)
 Theorem-4-13 = the-type-of-ordinals-is-large
 
--- claim iterative-sets
-Prose-iterative-sets : (𝓤 : Universe) → ¬ (Iterative.Sets.𝕍 ua 𝓤 is 𝓤 small)
-Prose-iterative-sets = Iterative.Sets-Addendum.𝕍-is-large ua
-
-Prose-iterative-sets' : (𝓤 : Universe) → is-set (Iterative.Sets.𝕍 ua 𝓤)
-Prose-iterative-sets' = Iterative.Sets.𝕍-is-set ua
-
-Prose-iterative-sets'' : (𝓤 : Universe)
-                       → is-locally-small (Iterative.Sets.𝕍 ua 𝓤)
-Prose-iterative-sets'' = Iterative.Sets.𝕍-is-locally-small ua
-
-\end{code}
-
-The claim set-truncation-of-universe is
-set-truncation-of-universe-is-large of UF.Size-TruncatedConnected, as
-the pointer of the paper says. It has no entry here, because the
-module that proves it takes the existence of general truncations as a
-parameter, and instantiating that module with an assumed such
-existence does not typecheck in reasonable time. The claim also needs
-set truncations and replacement, which the paper does not assume
-elsewhere.
-
-\begin{code}
-
 -- rem:resizing-locally-small
 Remark-4-14
  : propositional-resizing (𝓤 ⁺) 𝓤
@@ -480,6 +457,53 @@ Proposition-4-15 = Lift-hSet-doesnt-have-section
 
 Proposition-4-15' : ¬ is-equiv (Lift-hSet {𝓤} (𝓤 ⁺))
 Proposition-4-15' = Lift-hSet-is-not-equiv
+
+-- prop:iterative-sets
+Proposition-4-16 : (𝓤 : Universe) → is-set (Iterative.Sets.𝕍 ua 𝓤)
+Proposition-4-16 = Iterative.Sets.𝕍-is-set ua
+
+Proposition-4-16' : (𝓤 : Universe)
+                  → is-locally-small (Iterative.Sets.𝕍 ua 𝓤)
+Proposition-4-16' = Iterative.Sets.𝕍-is-locally-small ua
+
+Proposition-4-16'' : (𝓤 : Universe) → ¬ (Iterative.Sets.𝕍 ua 𝓤 is 𝓤 small)
+Proposition-4-16'' = Iterative.Sets-Addendum.𝕍-is-large ua
+
+\end{code}
+
+The set truncation of the universe is taken with respect to an assumed
+existence of general truncations, which is an explicit argument of the
+entries of Proposition 4.17, and so is replacement in the last of
+them. Function extensionality is an explicit argument as well, because
+with the function extensionality that univalence gives these entries
+do not typecheck in reasonable time.
+
+\begin{code}
+
+-- prop:set-truncation-of-universe
+Proposition-4-17
+ : (fe₀ : Fun-Ext)
+   (te : general-truncations-exist fe₀)
+ → is-set (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0)
+Proposition-4-17 fe₀ te = general-truncations-exist.0-trunc-is-set te
+
+Proposition-4-17'
+ : (fe₀ : Fun-Ext)
+   (te : general-truncations-exist fe₀)
+ → is-locally-small (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0)
+Proposition-4-17' {𝓤} fe₀ te =
+ UF.Size-TruncatedConnected.set-truncation-of-universe-is-locally-small
+  fe₀ te 𝓤 ua
+
+Proposition-4-17''
+ : (fe₀ : Fun-Ext)
+   (te : general-truncations-exist fe₀)
+ → ({𝓥 𝓦 : Universe}
+       → UF.Size-TruncatedConnected.Replacement'' fe₀ te 𝓤 {𝓥} {𝓦})
+ → ¬ (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0 is 𝓤 small)
+Proposition-4-17'' {𝓤} fe₀ te rep =
+ UF.Size-TruncatedConnected.set-truncation-of-universe-is-large
+  fe₀ te 𝓤 ua rep
 
 \end{code}
 
