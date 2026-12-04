@@ -200,8 +200,13 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
  open import UF.TruncationLevels
 
  private
-  ∣_∣₀ : 𝓤 ̇ → ∥ 𝓤 ̇ ∥[ 0 ]
+  ∥𝓤∥₀ : 𝓤 ⁺ ̇
+  ∥𝓤∥₀ = ∥ 𝓤 ̇ ∥[ 0 ]
+
+  ∣_∣₀ : 𝓤 ̇ → ∥𝓤∥₀
   ∣ X ∣₀ = ∣ X ∣[ 0 ]
+
+
 
   sets-are-0-truncated : {Y : 𝓥 ̇ } → is-set Y → Y is 0 truncated
   sets-are-0-truncated Y-is-set x y = is-prop-implies-is-prop' Y-is-set
@@ -216,7 +221,7 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
    I : Ω 𝓤 is 0 truncated
    I = sets-are-0-truncated (Ω-is-set fe pe)
 
-   A' : ∥ 𝓤 ̇ ∥[ 0 ] → Ω 𝓤
+   A' : ∥𝓤∥₀ → Ω 𝓤
    A' = ∥∥ₙ-rec I A
 
    II : A X ＝ A Y
@@ -226,7 +231,7 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
         A Y       ∎
 
  group-structure-on-set-truncation-of-universe-gives-EM
-  : Group-structure ∥ 𝓤 ̇ ∥[ 0 ]
+  : Group-structure ∥𝓤∥₀
   → EM 𝓤
  group-structure-on-set-truncation-of-universe-gives-EM =
   group-structure-gives-EM ∣ 𝟘 ∣₀ ∣ 𝟙 ∣₀ II (λ P _ → ∣ P ∣₀) III
@@ -239,7 +244,7 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
                  id
                  x)
 
-    II : (t : ∥ 𝓤 ̇ ∥[ 0 ]) → ¬¬-stable (t ＝ ∣ 𝟘 ∣₀)
+    II : (t : ∥𝓤∥₀) → ¬¬-stable (t ＝ ∣ 𝟘 ∣₀)
     II = ∥∥ₙ-ind
           (λ t → sets-are-0-truncated
                   (props-are-sets (Π-is-prop fe (λ _ → 0-trunc-is-set))))
