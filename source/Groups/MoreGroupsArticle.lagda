@@ -154,11 +154,12 @@ import UF.Size-TruncatedConnected
 
 Section 2. Setting
 
-Labels: Section 2 = sec:setting.
+Labels: Section 2 = sec:setting, Section 2.3 = sec:quotients.
 
 The first subsection of the paper lists the types and the universes we
 work with, and the notions of proposition, set and embedding. The
-entries below are those of its claim and of the subsection on sizes.
+entries below are those of its claim, of the subsection on sizes and
+of the subsection on set quotients.
 
 \begin{code}
 
@@ -215,7 +216,54 @@ Lemma-2-3 : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } (f : X → Y)
           → X is 𝓦 small
 Lemma-2-3 = size-contravariance
 
+-- def:general-set-quotients
+Definition-2-4 : (ℓ : Universe → Universe) → 𝓤ω
+Definition-2-4 = general-set-quotients-exist
+
+Definition-2-4' : {ℓ : Universe → Universe} → general-set-quotients-exist ℓ → 𝓤ω
+Definition-2-4' = are-effective
+
+-- claim quotient-induction
+Prose-quotient-induction
+ : {ℓ : Universe → Universe}
+   (sq : general-set-quotients-exist ℓ)
+   {X : 𝓤 ̇ } (≋ : EqRel {𝓤} {𝓥} X)
+   {P : general-set-quotients-exist._/_ sq X ≋ → 𝓦 ̇ }
+ → ((x' : general-set-quotients-exist._/_ sq X ≋) → is-prop (P x'))
+ → ((x : X) → P (general-set-quotients-exist.η/ sq ≋ x))
+ → (y : general-set-quotients-exist._/_ sq X ≋) → P y
+Prose-quotient-induction sq ≋ i h y =
+ general-set-quotients-exist./-induction sq ≋ i h y
+
+-- claim quotient-instances
+Prose-quotient-instances : (sq : set-quotients-exist) → are-effective sq
+Prose-quotient-instances = Quotient.Effectivity.effectivity fe' pe'
+
+Prose-quotient-instances' : large-set-quotients-exist
+Prose-quotient-instances' = Quotient.Large.large-set-quotients pt fe' pe'
+
+Prose-quotient-instances''
+ : are-effective (Quotient.Large.large-set-quotients pt fe' pe')
+Prose-quotient-instances'' =
+ Quotient.Large.large-effective-set-quotients pt fe' pe'
+
+Prose-quotient-instances''' : Set-Replacement pt → set-quotients-exist
+Prose-quotient-instances''' =
+ Quotient.FromSetReplacement.set-quotients-from-set-replacement pt fe' pe'
+
+Prose-quotient-instances'''' : (sq : set-quotients-exist) → Set-Replacement pt
+Prose-quotient-instances'''' sq =
+ Quotient.GivesSetReplacement.set-replacement-from-set-quotients-and-prop-trunc
+  sq pt
+
 \end{code}
+
+The claim quotient-instances also says that the set quotients obtained
+from set replacement are effective, which is
+set-replacement-gives-effective-set-quotients of
+Quotient.FromSetReplacement. There is no entry for it here, because
+the type of that entry names the quotients it is about, and deciding
+the type costs more time than the rest of this file together.
 
 Section 3. More types in the next universe
 
@@ -611,12 +659,12 @@ Theorem-6-2-3 te = group-structure-on-set-truncation-of-universe-gives-EM te
 Section 7. More groups in the next universe
 
 Labels: Section 7 = sec:more-groups,
-Section 7.2 = sec:words-and-reduction, Section 7.3 = sec:quotients,
-Section 7.4 = sec:the-free-group,
-Section 7.5 = sec:free-group-resized,
-Section 7.6 = sec:size-of-insertion,
-Section 7.7 = sec:without-set-quotients,
-Section 7.8 = sec:main-theorem.
+Section 7.2 = sec:words-and-reduction,
+Section 7.3 = sec:the-free-group,
+Section 7.4 = sec:free-group-resized,
+Section 7.5 = sec:size-of-insertion,
+Section 7.6 = sec:without-set-quotients,
+Section 7.7 = sec:main-theorem.
 
 The submodules of Groups.Free that the entries of this section refer
 to are opened below without their parameters, so that each parameter
@@ -732,46 +780,6 @@ Prose-words-pre-group''' : (A : 𝓤 ̇ ) {s t : FA A}
                          → _∿_ A (finv A s) (finv A t)
 Prose-words-pre-group''' = finv-cong-∿
 
--- def:general-set-quotients
-Definition-7-8 : (ℓ : Universe → Universe) → 𝓤ω
-Definition-7-8 = general-set-quotients-exist
-
-Definition-7-8' : {ℓ : Universe → Universe} → general-set-quotients-exist ℓ → 𝓤ω
-Definition-7-8' = are-effective
-
--- claim quotient-induction
-Prose-quotient-induction
- : {ℓ : Universe → Universe}
-   (sq : general-set-quotients-exist ℓ)
-   {X : 𝓤 ̇ } (≋ : EqRel {𝓤} {𝓥} X)
-   {P : general-set-quotients-exist._/_ sq X ≋ → 𝓦 ̇ }
- → ((x' : general-set-quotients-exist._/_ sq X ≋) → is-prop (P x'))
- → ((x : X) → P (general-set-quotients-exist.η/ sq ≋ x))
- → (y : general-set-quotients-exist._/_ sq X ≋) → P y
-Prose-quotient-induction sq ≋ i h y =
- general-set-quotients-exist./-induction sq ≋ i h y
-
--- claim quotient-instances
-Prose-quotient-instances : (sq : set-quotients-exist) → are-effective sq
-Prose-quotient-instances = Quotient.Effectivity.effectivity fe' pe'
-
-Prose-quotient-instances' : large-set-quotients-exist
-Prose-quotient-instances' = Quotient.Large.large-set-quotients pt fe' pe'
-
-Prose-quotient-instances''
- : are-effective (Quotient.Large.large-set-quotients pt fe' pe')
-Prose-quotient-instances'' =
- Quotient.Large.large-effective-set-quotients pt fe' pe'
-
-Prose-quotient-instances''' : Set-Replacement pt → set-quotients-exist
-Prose-quotient-instances''' =
- Quotient.FromSetReplacement.set-quotients-from-set-replacement pt fe' pe'
-
-Prose-quotient-instances'''' : (sq : set-quotients-exist) → Set-Replacement pt
-Prose-quotient-instances'''' sq =
- Quotient.GivesSetReplacement.set-replacement-from-set-quotients-and-prop-trunc
-  sq pt
-
 -- claim free-group-structure
 Prose-free-group-structure
  : {𝓤 : Universe} (A : 𝓤 ̇ )
@@ -818,7 +826,7 @@ Prose-free-group-structure'''
 Prose-free-group-structure''' = inv/-natural
 
 -- lem:eta-embedding
-Lemma-7-9
+Lemma-7-8
  : (pt : propositional-truncations-exist)
    (fe : Fun-Ext)
    (ℓ : Universe → Universe)
@@ -827,10 +835,10 @@ Lemma-7-9
    {𝓤 : Universe} (A : 𝓤 ̇ )
  → is-set A
  → is-embedding (FreeGroupInterface.η-free-group pt fe ℓ sq ef A)
-Lemma-7-9 = FreeGroupInterface.η-free-group-is-embedding
+Lemma-7-8 = FreeGroupInterface.η-free-group-is-embedding
 
 -- lem:free-group-universal
-Lemma-7-10
+Lemma-7-9
  : (pt : propositional-truncations-exist)
    (fe : Fun-Ext)
    (ℓ : Universe → Universe)
@@ -841,54 +849,43 @@ Lemma-7-10
  → ∃! f̅ ꞉ (⟪ FreeGroupInterface.free-group pt fe ℓ sq ef A ⟫ → ⟪ 𝓖 ⟫)
         , is-hom (FreeGroupInterface.free-group pt fe ℓ sq ef A) 𝓖 f̅
         × f̅ ∘ FreeGroupInterface.η-free-group pt fe ℓ sq ef A ∼ f
-Lemma-7-10 pt fe ℓ sq ef A 𝓖 f =
+Lemma-7-9 pt fe ℓ sq ef A 𝓖 f =
  FreeGroupInterface.extension-to-free-group-uniqueness pt fe ℓ sq ef A 𝓖 f
 
 -- thm:free-groups-general-quotients
-Theorem-7-11 : propositional-truncations-exist
+Theorem-7-10 : propositional-truncations-exist
              → Fun-Ext
              → (ℓ : Universe → Universe)
              → (sq : general-set-quotients-exist ℓ)
              → are-effective sq
              → (A : 𝓤 ̇ )
              → good-freely-generated-group-exists A (𝓤 ⊔ ℓ 𝓤) (𝓤 ⊔ ℓ 𝓤)
-Theorem-7-11 = Lemma[free-groups-from-general-set-quotients]
+Theorem-7-10 = Lemma[free-groups-from-general-set-quotients]
 
 -- cor:free-groups-instances (1), item:free-small-quotients
-Corollary-7-12-1 : Fun-Ext
+Corollary-7-11-1 : Fun-Ext
                  → Prop-Ext
                  → set-quotients-exist
                  → (A : 𝓤 ̇ )
                  → good-freely-generated-group-exists A 𝓤 𝓤
-Corollary-7-12-1 = Corollary₁[free-groups-from-small-set-quotients]
+Corollary-7-11-1 = Corollary₁[free-groups-from-small-set-quotients]
 
 -- cor:free-groups-instances (2), item:free-set-replacement
-Corollary-7-12-2 : (pt : propositional-truncations-exist)
+Corollary-7-11-2 : (pt : propositional-truncations-exist)
                  → Fun-Ext
                  → Prop-Ext
                  → Set-Replacement pt
                  → (A : 𝓤 ̇ )
                  → good-freely-generated-group-exists A 𝓤 𝓤
-Corollary-7-12-2 = Corollary₂[free-groups-from-pt-fe-pe-sr]
+Corollary-7-11-2 = Corollary₂[free-groups-from-pt-fe-pe-sr]
 
 -- cor:free-groups-instances (3), item:free-large
-Corollary-7-12-3 : propositional-truncations-exist
+Corollary-7-11-3 : propositional-truncations-exist
                  → Fun-Ext
                  → Prop-Ext
                  → (A : 𝓤 ̇ )
                  → good-freely-generated-group-exists A (𝓤 ⁺) (𝓤 ⁺)
-Corollary-7-12-3 = Corollary₃[large-free-groups-from-pt-fe-pe]
-
-\end{code}
-
-The claim quotient-instances also says that the set quotients obtained
-from set replacement are effective, which is
-set-replacement-gives-effective-set-quotients of
-Quotient.FromSetReplacement. There is no entry for it here, because
-the type of that entry names the quotients it is about, and deciding
-the type costs more time than the rest of this file together.
-
-\begin{code}
+Corollary-7-11-3 = Corollary₃[large-free-groups-from-pt-fe-pe]
 
 open free-group-construction-reduction
       using (_＝[X]_ ; from-＝[X] ; to-＝[X] ;
@@ -951,51 +948,51 @@ Prose-small-identity-on-words'''
 Prose-small-identity-on-words''' = to-＝[FA]
 
 -- def:redex
-Definition-7-13
+Definition-7-12
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
  → FA A → 𝓤 ̇
-Definition-7-13 = redex
+Definition-7-12 = redex
 
-Definition-7-13'
+Definition-7-12'
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
    (s : FA A)
  → redex A _＝₀_ refl₀ from-＝₀ s → FA A
-Definition-7-13' = reduct
+Definition-7-12' = reduct
 
-Definition-7-13''
+Definition-7-12''
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
  → ℕ → FA A → 𝓤 ̇
-Definition-7-13'' = redex-chain
+Definition-7-12'' = redex-chain
 
-Definition-7-13'''
+Definition-7-12'''
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
    (s : FA A) (n : ℕ)
  → redex-chain A _＝₀_ refl₀ from-＝₀ n s → FA A
-Definition-7-13''' = chain-reduct
+Definition-7-12''' = chain-reduct
 
 -- lem:redex-chains
-Lemma-7-14
+Lemma-7-13
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
    (s : FA A) (n : ℕ) (ρ : redex-chain A _＝₀_ refl₀ from-＝₀ n s)
  → iteration (_▷_ A) n s (chain-reduct A _＝₀_ refl₀ from-＝₀ s n ρ)
-Lemma-7-14 = chain-lemma→
+Lemma-7-13 = chain-lemma→
 
-Lemma-7-14'
+Lemma-7-13'
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
@@ -1004,7 +1001,7 @@ Lemma-7-14'
  → iteration (_▷_ A) n s t
  → Σ ρ ꞉ redex-chain A _＝₀_ refl₀ from-＝₀ n s
        , chain-reduct A _＝₀_ refl₀ from-＝₀ s n ρ ＝ t
-Lemma-7-14' = chain-lemma←
+Lemma-7-13' = chain-lemma←
 
 \end{code}
 
@@ -1019,32 +1016,32 @@ TypeTopology that have no such parameters.
 \begin{code}
 
 -- lem:gen-small
-Lemma-7-15
+Lemma-7-14
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
    (s : FA A)
  → generator A _＝₀_ refl₀ from-＝₀ s is 𝓤 small
-Lemma-7-15 = generator-is-small
+Lemma-7-14 = generator-is-small
 
-Lemma-7-15'
+Lemma-7-14'
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
    (s : FA A)
  → ∥ generator A _＝₀_ refl₀ from-＝₀ s ∥ is 𝓤 small
-Lemma-7-15' A _＝₀_ refl₀ from-＝₀ s =
- ∥∥-is-small pt (Lemma-7-15 A _＝₀_ refl₀ from-＝₀ s)
+Lemma-7-14' A _＝₀_ refl₀ from-＝₀ s =
+ ∥∥-is-small pt (Lemma-7-14 A _＝₀_ refl₀ from-＝₀ s)
 
 -- lem:approx-fiber
-Lemma-7-16
+Lemma-7-15
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (A-is-set : is-set A)
    (s : FA A)
  → is-prop (Σ a ꞉ A , _∾_ A pt (η A a) s)
-Lemma-7-16 A A-is-set s (a , e) (b , d) =
+Lemma-7-15 A A-is-set s (a , e) (b , d) =
  to-subtype-＝ (λ _ → ∥∥-is-prop)
   (η-identifies-∾-related-points A pt A-is-set related)
  where
@@ -1053,7 +1050,7 @@ Lemma-7-16 A A-is-set s (a , e) (b , d) =
   related : _∾_ A pt (η A a) (η A b)
   related = psrt-transitive (η A a) s (η A b) e (psrt-symmetric (η A b) s d)
 
-Lemma-7-16'
+Lemma-7-15'
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
@@ -1062,12 +1059,12 @@ Lemma-7-16'
    (s : FA A)
  → (Σ a ꞉ A , _∾_ A pt (η A a) s)
  ≃ ∥ generator A _＝₀_ refl₀ from-＝₀ s ∥
-Lemma-7-16' A _＝₀_ refl₀ from-＝₀ A-is-set s =
+Lemma-7-15' A _＝₀_ refl₀ from-＝₀ A-is-set s =
  logically-equivalent-props-are-equivalent fiber-is-prop ∥∥-is-prop
   (λ (a , e) → ∥∥-functor (∿→generator A _＝₀_ refl₀ from-＝₀ {a} {s}) e)
   (∥∥-rec fiber-is-prop from-generator)
  where
-  fiber-is-prop = Lemma-7-16 A A-is-set s
+  fiber-is-prop = Lemma-7-15 A A-is-set s
 
   from-generator : generator A _＝₀_ refl₀ from-＝₀ s
                  → Σ a ꞉ A , _∾_ A pt (η A a) s
@@ -1077,7 +1074,7 @@ Lemma-7-16' A _＝₀_ refl₀ from-＝₀ A-is-set s =
            (0 , p) , (n , chain-lemma→ A _＝₀_ refl₀ from-＝₀ s n ρ)) ∣
 
 -- prop:eta-tiny
-Proposition-7-17
+Proposition-7-16
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
@@ -1087,19 +1084,19 @@ Proposition-7-17
    (ef : are-effective sq)
    (A-is-set : is-set A)
  → FreeGroupInterface.η-free-group pt fe' ℓ sq ef A is 𝓤 small-map
-Proposition-7-17 = ηᴳʳᵖ-is-tiny
+Proposition-7-16 = ηᴳʳᵖ-is-tiny
 
 -- thm:free-group-set-quotients
-Theorem-7-18 : Fun-Ext
+Theorem-7-17 : Fun-Ext
             → Prop-Ext
             → set-quotients-exist
             → (A : 𝓤 ⁺ ̇ )
             → is-locally-small A
             → good-freely-generated-group-exists A (𝓤 ⁺) 𝓤
-Theorem-7-18 = Theorem₁[large-free-groups-from-set-quotients]
+Theorem-7-17 = Theorem₁[large-free-groups-from-set-quotients]
 
 -- lem:doteq-equivalent
-Lemma-7-19
+Lemma-7-18
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
@@ -1107,9 +1104,9 @@ Lemma-7-19
    (s t : FA A)
  → _≏_ A _＝₀_ refl₀ from-＝₀ s t
  → _∿_ A s t
-Lemma-7-19 = ≏-gives-∿
+Lemma-7-18 = ≏-gives-∿
 
-Lemma-7-19'
+Lemma-7-18'
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
@@ -1117,42 +1114,42 @@ Lemma-7-19'
    (s t : FA A)
  → _∿_ A s t
  → _≏_ A _＝₀_ refl₀ from-＝₀ s t
-Lemma-7-19' = ∿-gives-≏
+Lemma-7-18' = ∿-gives-≏
 
-Lemma-7-19''
+Lemma-7-18''
  : {𝓤 : Universe} (A : 𝓤 ⁺ ̇ )
    (_＝₀_ : A → A → 𝓤 ̇ )
    (refl₀ : (a : A) → a ＝₀ a)
    (from-＝₀ : (a b : A) → a ＝₀ b → a ＝ b)
    (s t : FA A)
  → (_∾_ A pt s t) ≃ ∥ _≏_ A _＝₀_ refl₀ from-＝₀ s t ∥
-Lemma-7-19'' = ∿-is-equivalent-to-∥≏∥
+Lemma-7-18'' = ∿-is-equivalent-to-∥≏∥
 
 -- thm:free-group-no-quotients
-Theorem-7-20 : propositional-truncations-exist
+Theorem-7-19 : propositional-truncations-exist
             → Fun-Ext
             → Prop-Ext
             → (A : 𝓤 ⁺ ̇ )
             → is-locally-small A
             → good-freely-generated-group-exists A (𝓤 ⁺) 𝓤
-Theorem-7-20 = Theorem₂[free-groups-of-large-locally-small-types]
+Theorem-7-19 = Theorem₂[free-groups-of-large-locally-small-types]
 
-Theorem-7-20' : (G : Group 𝓤) → (Σ Y ꞉ 𝓥 ̇ , Y ≃ ⟪ G ⟫) → Σ H ꞉ Group 𝓥 , H ≅ G
-Theorem-7-20' = group-copy
+Theorem-7-19' : (G : Group 𝓤) → (Σ Y ꞉ 𝓥 ̇ , Y ≃ ⟪ G ⟫) → Σ H ꞉ Group 𝓥 , H ≅ G
+Theorem-7-19' = group-copy
 
 -- thm:large-group-from-set
-Theorem-7-21 : (A : 𝓤 ⁺ ̇ )
+Theorem-7-20 : (A : 𝓤 ⁺ ̇ )
             → is-set A
             → ¬ (A is 𝓤 small)
             → is-locally-small A
             → Σ F ꞉ Group (𝓤 ⁺) , ((G : Group 𝓤) → ¬ (G ≅ F))
-Theorem-7-21 A A-is-set A-is-large A-is-locally-small =
+Theorem-7-20 A A-is-set A-is-large A-is-locally-small =
  Groups.Large.large-group-with-no-small-copy fe' pe' pt
   (A , A-is-set , A-is-large , A-is-locally-small)
 
 -- thm:more-groups
-Theorem-7-22 : Σ F ꞉ Group (𝓤 ⁺) , ((G : Group 𝓤) → ¬ (G ≅ F))
-Theorem-7-22 = there-is-a-large-group pt
+Theorem-7-21 : Σ F ꞉ Group (𝓤 ⁺) , ((G : Group 𝓤) → ¬ (G ≅ F))
+Theorem-7-21 = there-is-a-large-group pt
 
 -- claim lift-group
 Prose-lift-group : (𝓥 : Universe) → Group 𝓤 → Group (𝓤 ⊔ 𝓥)
@@ -1162,8 +1159,8 @@ Prose-lift-group' : (G : Group 𝓤) → Lift-Group 𝓥 G ≅ G
 Prose-lift-group' = Lifted-Group-is-isomorphic
 
 -- cor:lift-group-not-equiv
-Corollary-7-23 : ¬ is-equiv (Lift-Group {𝓤} (𝓤 ⁺))
-Corollary-7-23 = Lift-Group-structure-is-not-equiv pt
+Corollary-7-22 : ¬ is-equiv (Lift-Group {𝓤} (𝓤 ⁺))
+Corollary-7-22 = Lift-Group-structure-is-not-equiv pt
 
 \end{code}
 
