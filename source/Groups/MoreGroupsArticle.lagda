@@ -269,6 +269,13 @@ Section 3. More types in the next universe
 
 Labels: Section 3 = sec:more-types.
 
+Theorem 3.3 has two entries. The first follows the proof of the paper,
+from the module generalized-Coquand-streamlined, and the second is
+universes-are-large of UF.Size, which is proved from the older file
+Various.LawvereFPT.
+
+Labels: Theorem 3.3 = thm:universe-no-copy.
+
 \begin{code}
 
 -- claim lift-is-a-copy
@@ -291,7 +298,10 @@ Lemma-3-2 A S T = generalized-Coquand-streamlined.Lemma₂ A T S
 
 -- thm:universe-no-copy
 Theorem-3-3 : ¬ ((𝓤 ̇ ) is 𝓤 small)
-Theorem-3-3 = universes-are-large
+Theorem-3-3 (X , e) = generalized-Coquand-streamlined.Theorem (X , ≃-sym e)
+
+Theorem-3-3' : ¬ ((𝓤 ̇ ) is 𝓤 small)
+Theorem-3-3' = universes-are-large
 
 -- def:universe-embedding
 Definition-3-4 : (𝓤 ̇ → 𝓥 ̇ ) → 𝓤 ⁺ ⊔ 𝓥 ̇
@@ -508,7 +518,7 @@ Proposition-4-15' = Lift-hSet-is-not-equiv
 
 -- prop:iterative-sets
 Proposition-4-16 : (𝓤 : Universe) → is-set (Iterative.Sets.𝕍 ua 𝓤)
-Proposition-4-16 = Iterative.Sets.𝕍-is-set ua
+Proposition-4-16 = Iterative.Sets.𝕍-is-set' ua
 
 Proposition-4-16' : (𝓤 : Universe)
                   → is-locally-small (Iterative.Sets.𝕍 ua 𝓤)
@@ -522,9 +532,17 @@ Proposition-4-16'' = Iterative.Sets-Addendum.𝕍-is-large ua
 The set truncation of the universe is taken with respect to an assumed
 existence of general truncations, which is an explicit argument of the
 entries of Proposition 4.17, and so is replacement in the last of
-them. Function extensionality is an explicit argument as well, because
-with the function extensionality that univalence gives these entries
-do not typecheck in reasonable time.
+them. The paper states replacement for images, which is Replacement of
+UF.Replacement, and the entry takes it in the form for surjections,
+which is Replacement'' of UF.Size-TruncatedConnected. The two forms
+are interderivable, by Replacement-to-Replacement' and
+Replacement'-to-Replacement of the first file and the two conversions
+that follow Replacement'' in the second. Function extensionality is an
+explicit argument as well, because with the function extensionality
+that univalence gives these entries do not typecheck in reasonable
+time.
+
+Labels: Proposition 4.17 = prop:set-truncation-of-universe.
 
 \begin{code}
 
@@ -1005,13 +1023,16 @@ Lemma-7-13' = chain-lemma←
 
 \end{code}
 
-TypeTopology states the second claim of Lemma 7.15 and the two claims
-of Lemma 7.16 in the module resize-universal-map of Groups.Free, as
+TypeTopology states the second claim of Lemma 7.14 and the two claims
+of Lemma 7.15 in the module resize-universal-map of Groups.Free, as
 being-generator-is-small, the-∾-fibers-of-η-are-props and
-∾-fiber-η-lemma, with the set quotients of Proposition 7.17 as
+∾-fiber-η-lemma, with the set quotients of Proposition 7.16 as
 parameters. The paper states the two lemmas without set quotients. We
 prove these three claims here in the paper's form, from entries of
 TypeTopology that have no such parameters.
+
+Labels: Lemma 7.14 = lem:gen-small, Lemma 7.15 = lem:approx-fiber,
+Proposition 7.16 = prop:eta-tiny.
 
 \begin{code}
 
