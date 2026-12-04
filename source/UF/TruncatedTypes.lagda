@@ -6,6 +6,8 @@ Minor modifications by Tom de Jong on 4 September 2024
 
 Modifications by Ian Ray on 17th December 2024.
 
+Minor addition by Martin Escardo on 4th December 2026.
+
 We develop n-types, or n-truncated types, as defined in the HoTT book.
 
 In this file we will assume function extensionality globally but not
@@ -24,11 +26,13 @@ module UF.TruncatedTypes
 
 open import MLTT.Spartan hiding (_+_)
 
+open import Notation.Decimal
 open import Notation.Order
 open import UF.Embeddings
 open import UF.Equiv
 open import UF.EquivalenceExamples
 open import UF.Retracts
+open import UF.Sets
 open import UF.Singleton-Properties
 open import UF.Subsingletons
 open import UF.Subsingletons-FunExt
@@ -84,6 +88,17 @@ is-prop-equiv-is-prop' {𝓤} {X} =
                                            is-prop'-implies-is-prop
 
 \end{code}
+
+Added by Martin Escardo, 4 December 2026. Sets are 0-truncated.
+
+\begin{code}
+
+sets-are-0-truncated : {X : 𝓤 ̇ } → is-set X → X is 0 truncated
+sets-are-0-truncated X-is-set x x' = is-prop-implies-is-prop' X-is-set
+
+\end{code}
+
+End of addition.
 
 Truncation levels are upper closed.
 

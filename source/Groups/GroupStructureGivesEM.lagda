@@ -34,7 +34,6 @@ open import Groups.Type
 open import UF.ClassicalLogic
 open import UF.FunExt
 open import UF.NotNotStablePropositions
-open import UF.Sets
 open import UF.Subsingletons
 open import UF.Subsingletons-FunExt
 open import UF.Subsingletons-Properties
@@ -194,8 +193,6 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
 
  open general-truncations-exist te
  open import Notation.Decimal
- open import UF.SubtypeClassifier
- open import UF.SubtypeClassifier-Properties
  open import UF.TruncatedTypes fe
  open import UF.TruncationLevels
 
@@ -206,28 +203,6 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
   ∣_∣₀ : 𝓤 ̇ → ∥𝓤∥₀
   ∣ X ∣₀ = ∣ X ∣[ 0 ]
 
-  sets-are-0-truncated : {Y : 𝓥 ̇ } → is-set Y → Y is 0 truncated
-  sets-are-0-truncated Y-is-set x y = is-prop-implies-is-prop' Y-is-set
-
- set-truncation-reflects-properties
-  : (A : 𝓤 ̇ → Ω 𝓤) {X Y : 𝓤 ̇ }
-  → ∣ X ∣₀ ＝ ∣ Y ∣₀
-  → A Y holds
-  → A X holds
- set-truncation-reflects-properties A {X} {Y} e = transport _holds (II ⁻¹)
-  where
-   I : Ω 𝓤 is 0 truncated
-   I = sets-are-0-truncated (Ω-is-set fe pe)
-
-   A' : ∥𝓤∥₀ → Ω 𝓤
-   A' = ∥∥ₙ-rec I A
-
-   II : A X ＝ A Y
-   II = A X       ＝⟨ (∥∥ₙ-rec-comp I A X)⁻¹ ⟩
-        A' ∣ X ∣₀ ＝⟨ ap A' e ⟩
-        A' ∣ Y ∣₀ ＝⟨ ∥∥ₙ-rec-comp I A Y ⟩
-        A Y       ∎
-
  group-structure-on-set-truncation-of-universe-gives-EM
   : Group-structure ∥𝓤∥₀
   → EM 𝓤
@@ -236,9 +211,9 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
    where
     I : (X : 𝓤 ̇ ) → ∣ X ∣₀ ＝ ∣ 𝟘 ∣₀ → ¬ X
     I X e x = 𝟘-elim
-               (set-truncation-reflects-properties
+               (set-truncation-preserves-properties pe
                  (λ X → (X → 𝟘 {𝓤}) , Π-is-prop fe (λ _ → 𝟘-is-prop))
-                 e
+                 (e ⁻¹)
                  id
                  x)
 
@@ -251,9 +226,9 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
     III : (P : 𝓤 ̇ ) (i : is-prop P) → P ↔ (∣ P ∣₀ ＝ ∣ 𝟙 ∣₀)
     III P i = (λ p → ap ∣_∣₀ (holds-gives-equal-𝟙 pe P i p)) ,
               (λ e → center
-                      (set-truncation-reflects-properties
+                      (set-truncation-preserves-properties pe
                         (λ X → is-singleton X , being-singleton-is-prop fe)
-                        e
+                        (e ⁻¹)
                         𝟙-is-singleton))
 
 \end{code}

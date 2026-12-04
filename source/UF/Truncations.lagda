@@ -6,6 +6,8 @@ Modifications made by Ian Ray on 26th September 2024.
 
 Modifications made by Ian Ray on 17th December 2024.
 
+Minor addition by Martin Escardo on 4th December 2026.
+
 Using records we define the general truncation of a type; this will include
 a constructor, an induction principle and a computation rule
 (up to identification). We then proceed to develop some machinery derived from
@@ -33,6 +35,8 @@ open import UF.Retracts
 open import UF.Sets
 open import UF.Size
 open import UF.Subsingletons
+open import UF.SubtypeClassifier using (Ω ; _holds)
+open import UF.SubtypeClassifier-Properties using (Ω-is-set)
 open import UF.TruncationLevels
 open import UF.TruncatedTypes fe
 open import UF.Univalence
@@ -246,6 +250,43 @@ We characterize the first couple truncation levels.
   is-prop'-implies-is-prop (∥∥ₙ-is-truncated x y)
 
 \end{code}
+
+Added by Martin Escardo, 4 December 2026. A map into an n-truncated
+type sends points that are identified in the n-truncation to equal
+points. In particular, if two points are identified in the set
+truncation, then any property of the first is a property of the
+second, because the type of propositions is a set.
+
+\begin{code}
+
+ ∥∥ₙ-identifications-are-respected
+  : {X : 𝓤 ̇ } {Y : 𝓥 ̇ } {n : ℕ₋₂}
+  → Y is n truncated
+  → (f : X → Y) {x x' : X}
+  → ∣ x ∣[ n ] ＝ ∣ x' ∣[ n ]
+  → f x ＝ f x'
+ ∥∥ₙ-identifications-are-respected {_} {_} {_} {_} {n} m f {x} {x'} e =
+  f x                     ＝⟨ (∥∥ₙ-rec-comp m f x)⁻¹ ⟩
+  ∥∥ₙ-rec m f ∣ x ∣[ n ]  ＝⟨ ap (∥∥ₙ-rec m f) e ⟩
+  ∥∥ₙ-rec m f ∣ x' ∣[ n ] ＝⟨ ∥∥ₙ-rec-comp m f x' ⟩
+  f x'                    ∎
+
+ set-truncation-preserves-properties
+  : propext 𝓥
+  → {X : 𝓤 ̇ } (A : X → Ω 𝓥) {x x' : X}
+  → ∣ x ∣[ 0 ] ＝ ∣ x' ∣[ 0 ]
+  → A x holds
+  → A x' holds
+ set-truncation-preserves-properties pe A e =
+  transport _holds
+   (∥∥ₙ-identifications-are-respected
+     (sets-are-0-truncated (Ω-is-set fe pe))
+     A
+     e)
+
+\end{code}
+
+End of addition.
 
 We demonstrate the equivalence of -1-truncation and propositional truncation:
  ∥ X ∥[ −1 ] ≃ ∥ X ∥
