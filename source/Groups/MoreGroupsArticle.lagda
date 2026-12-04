@@ -1458,6 +1458,8 @@ Question-10-2 𝓤 = Σ X ꞉ 𝓤 ⁺ ̇ , is-set X × ¬ (X is 𝓤 small)
 Question 10.2 asks for an element of this type constructed without
 univalence.
 
+Labels: Question 10.2 = q:without-univalence.
+
 \begin{code}
 
 -- q:decidable-equality
