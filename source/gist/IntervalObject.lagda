@@ -5,11 +5,12 @@ in the ∞-topos of types.
 
 NB. Here the category of sets in a universe 𝓤 can be any 𝟏-topos in models.
 
-These are experimental thoughts while finishing the joirnal version of
-the interval objects paper with Alex Simpson.
+These are experimental thoughts while finishing the paper [1].
 
-Euclidean interval objects in categories with finite products
-https://arxiv.org/abs/2504.21551
+[1] Martin H. Escardo and Alex Simpson. Euclidean interval objects in
+    categories with finite products Mathematical Structures in
+    Computer Science (2026) https://doi.org/10.1017/S0960129526100760
+    https://arxiv.org/abs/2504.21551
 
 \begin{code}
 
