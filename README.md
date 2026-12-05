@@ -293,15 +293,17 @@ check.
    https://arxiv.org/abs/2501.14542v4
 
 1. [Martin H. Escardo](https://www.cs.bham.ac.uk/~mhe/), [Bruno da Rocha Paiva](https://brunorochapaiva.github.io/), [Vincent Rahli](https://www.cs.bham.ac.uk/~rahliv/) and [Ayberk Tosun](https://ayberkt.xyz/).
-   *Internal Effectful Forcing in System T*. [FSCD'2025](https://fscd2025.github.io/).
+   *Internal Effectful Forcing in System T*. [FSCD'2025](https://fscd2025.github.io/),
+   LIPIcs, Volume 337. 2025.
 
+   https://doi.org/10.4230/LIPIcs.FSCD.2025.19 \
    https://doi.org/10.48550/arXiv.2505.11055
 
 1. [Ayberk Tosun](https://ayberkt.xyz/). *Constructive and Predicative Locale Theory in Univalent
    Foundations*. PhD thesis. School of Computer Science, University of
    Birmingham, UK. Submitted: 30 November 2024; accepted: 3 June 2025.
 
-   https://etheses.bham.ac.uk/id/eprint/16416/
+   https://etheses.bham.ac.uk/id/eprint/16416/ \
    Updated versions: \
    https://arxiv.org/abs/2603.01308
 
@@ -322,11 +324,11 @@ check.
    https://doi.org/10.1016/j.jpaa.2025.108072
 
 1. [Tom de Jong](https://tdejong.com/) and [Martín H. Escardó](https://www.cs.bham.ac.uk/~mhe/). *Examples and counterexamples of
-   injective types*. January 2026, accepted for publication in
-   Ann. Pure Appl. Logic 30th August 2026.
+   injective types*. [Annals of Pure and Applied Logic][APAL], Volume 178,
+   Issue 2, article 103829. February 2027.
 
+   https://doi.org/10.1016/j.apal.2026.103829 \
    https://doi.org/10.48550/arxiv.2601.12536
-   https://doi.org/10.1016/j.apal.2026.103829
 
 1. [Anna Williams](https://anna-maths.xyz/). *Formalising Displayed Categories with Univalent Foundations*.
    MSci project, School of Computer Science, University of Birmingham, UK, 2026.
@@ -341,11 +343,12 @@ check.
    https://www.cs.bham.ac.uk/~mhe/TypeTopology/TypeTopology.CompactTotallySeparatedTypesArticle.html
 
 1. [Tom de Jong](https://tdejong.com/), [Nicolai Kraus](https://nicolaikraus.github.io/), [Fredrik Nordvall Forsberg](https://fredriknf.com/) and
-   [Chuangjie Xu](https://cj-xu.github.io/). *Construtive Ordinal Exponentiation*. September 2025, accepted for
-   publication in the [Journal of the ACM][JACM] 2nd October 2026. \
+   [Chuangjie Xu](https://cj-xu.github.io/). *Constructive Ordinal Exponentiation*.
+   [Journal of the ACM][JACM]. Published online 17th November 2026. \
    This is an invited, expanded journal version of the LICS paper *Ordinal
    Exponentiation in Homotopy Type Theory*.
 
+   https://doi.org/10.1145/3864019 \
    https://arxiv.org/abs/2501.14542v6
 
 1. [Martín H. Escardó](https://www.cs.bham.ac.uk/~mhe/) and [Paulo Oliva](https://paulooliva.github.io/). *Alpha-Beta Pruning via Monadic Continuations*,
@@ -367,6 +370,7 @@ check.
 [MSCS]: https://www.cambridge.org/core/journals/mathematical-structures-in-computer-science
 [LIPICS]: https://www.dagstuhl.de/en/publishing/series/details/LIPIcs
 [JPAA]: https://www.sciencedirect.com/journal/journal-of-pure-and-applied-algebra
+[APAL]: https://www.sciencedirect.com/journal/annals-of-pure-and-applied-logic
 [JACM]: https://dl.acm.org/journal/jacm/
 
 ## Current TypeTopology contributors in alphabetical order of first name
