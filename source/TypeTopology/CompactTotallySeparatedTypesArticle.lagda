@@ -131,6 +131,7 @@ open import TypeTopology.DecidabilityOfNonContinuity fe₀
              MP-and-¬WLPO-give-that-all-functions-are-continuous)
 open import TypeTopology.Density
 open import TypeTopology.DenseMapsProperties using (surjections-are-dense)
+open import UF.Base using (transport-ap)
 open import UF.ClassicalLogic
 open import UF.DiscreteAndSeparated
 open import UF.Embeddings
@@ -1800,23 +1801,97 @@ Definition-5-13 : Ordinal 𝓤 → Ordinal 𝓥 → Ordinal (𝓤 ⊔ 𝓥)
 Definition-5-13 = _×ₒ_
 
 -- lem:sum-map-order (1), item:sum-map-order-preserving
-Lemma-5-14-1 : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
-               (f : ⟨ τ ⟩ → ⟨ υ ⟩)
-               (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
-             → is-order-preserving τ υ f
-             → ((x : ⟨ τ ⟩) → is-order-preserving (A x) (B (f x)) (g x))
-             → is-order-preserving (∑ τ A) (∑ υ B) (pair-fun f g)
-Lemma-5-14-1 = pair-fun-is-order-preserving
+Lemma-5-14-1 : (τ τ' : Ordinal 𝓤)
+               (υ : ⟨ τ ⟩ → Ordinal 𝓤) (υ' : ⟨ τ' ⟩ → Ordinal 𝓤)
+               (f : ⟨ τ ⟩ → ⟨ τ' ⟩)
+               (g : (x : ⟨ τ ⟩) → ⟨ υ x ⟩ → ⟨ υ' (f x) ⟩)
+             → ((x y : ⟨ τ ⟩) → x ≺⟨ τ ⟩ y → f x ≺⟨ τ' ⟩ f y)
+             → ((x : ⟨ τ ⟩) (a b : ⟨ υ x ⟩)
+                   → a ≺⟨ υ x ⟩ b → g x a ≺⟨ υ' (f x) ⟩ g x b)
+             → (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+             → slex-order (underlying-order τ)
+                          (λ {x} → underlying-order (υ x)) z w
+             → slex-order (underlying-order τ')
+                          (λ {x} → underlying-order (υ' x))
+                          (pair-fun f g z) (pair-fun f g w)
+Lemma-5-14-1 τ τ' υ υ' f g φ γ = h
+ where
+  h : (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+    → slex-order (underlying-order τ) (λ {x} → underlying-order (υ x)) z w
+    → slex-order (underlying-order τ') (λ {x} → underlying-order (υ' x))
+                 (pair-fun f g z) (pair-fun f g w)
+  h (x , a) (y , b) (inl l)          = inl (φ x y l)
+  h (x , a) (x , b) (inr (refl , l)) = inr (refl , γ x a b l)
+
+Lemma-5-14-1-topped
+ : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
+   (f : ⟨ τ ⟩ → ⟨ υ ⟩)
+   (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
+ → is-order-preserving τ υ f
+ → ((x : ⟨ τ ⟩) → is-order-preserving (A x) (B (f x)) (g x))
+ → is-order-preserving (∑ τ A) (∑ υ B) (pair-fun f g)
+Lemma-5-14-1-topped = pair-fun-is-order-preserving
 
 -- lem:sum-map-order (2), item:sum-map-order-reflecting
-Lemma-5-14-2 : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
-               (f : ⟨ τ ⟩ → ⟨ υ ⟩)
-               (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
-             → is-order-reflecting τ υ f
+Lemma-5-14-2 : (τ τ' : Ordinal 𝓤)
+               (υ : ⟨ τ ⟩ → Ordinal 𝓤) (υ' : ⟨ τ' ⟩ → Ordinal 𝓤)
+               (f : ⟨ τ ⟩ → ⟨ τ' ⟩)
+               (g : (x : ⟨ τ ⟩) → ⟨ υ x ⟩ → ⟨ υ' (f x) ⟩)
+             → ((x y : ⟨ τ ⟩) → f x ≺⟨ τ' ⟩ f y → x ≺⟨ τ ⟩ y)
              → is-embedding f
-             → ((x : ⟨ τ ⟩) → is-order-reflecting (A x) (B (f x)) (g x))
-             → is-order-reflecting (∑ τ A) (∑ υ B) (pair-fun f g)
-Lemma-5-14-2 = pair-fun-is-order-reflecting
+             → ((x : ⟨ τ ⟩) (a b : ⟨ υ x ⟩)
+                   → g x a ≺⟨ υ' (f x) ⟩ g x b → a ≺⟨ υ x ⟩ b)
+             → (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+             → slex-order (underlying-order τ')
+                          (λ {x} → underlying-order (υ' x))
+                          (pair-fun f g z) (pair-fun f g w)
+             → slex-order (underlying-order τ)
+                          (λ {x} → underlying-order (υ x)) z w
+Lemma-5-14-2 τ τ' υ υ' f g φ e γ = m
+ where
+  m : (z w : Σ x ꞉ ⟨ τ ⟩ , ⟨ υ x ⟩)
+    → slex-order (underlying-order τ') (λ {x} → underlying-order (υ' x))
+                 (pair-fun f g z) (pair-fun f g w)
+    → slex-order (underlying-order τ) (λ {x} → underlying-order (υ x)) z w
+  m (x , a) (y , b) (inl l)       = inl (φ x y l)
+  m (x , a) (y , b) (inr (r , l)) = inr (c r , h (c r) k)
+   where
+    e' : is-equiv (ap f)
+    e' = embedding-gives-embedding' f e x y
+
+    c : f x ＝ f y → x ＝ y
+    c = inverse (ap f) e'
+
+    η : (q : f x ＝ f y) → ap f (c q) ＝ q
+    η = retract-condition (ap f , equivs-have-sections (ap f) e')
+
+    i : transport (λ - → ⟨ υ' (f -) ⟩) (c r) (g x a)
+      ＝ transport (λ - → ⟨ υ' - ⟩) (ap f (c r)) (g x a)
+    i = transport-ap (λ - → ⟨ υ' - ⟩) f (c r)
+
+    j : transport (λ - → ⟨ υ' - ⟩) (ap f (c r)) (g x a) ≺⟨ υ' (f y) ⟩ g y b
+    j = transport⁻¹
+         (λ - → transport (λ - → ⟨ υ' - ⟩) - (g x a) ≺⟨ υ' (f y) ⟩ g y b)
+         (η r)
+         l
+
+    k : transport (λ - → ⟨ υ' (f -) ⟩) (c r) (g x a) ≺⟨ υ' (f y) ⟩ g y b
+    k = transport⁻¹ (λ - → - ≺⟨ υ' (f y) ⟩ g y b) i j
+
+    h : {x y : ⟨ τ ⟩} (s : x ＝ y) {a : ⟨ υ x ⟩} {b : ⟨ υ y ⟩}
+      → transport (λ - → ⟨ υ' (f -) ⟩) s (g x a) ≺⟨ υ' (f y) ⟩ g y b
+      → transport (λ - → ⟨ υ - ⟩) s a ≺⟨ υ y ⟩ b
+    h {x} refl {a} {b} = γ x a b
+
+Lemma-5-14-2-topped
+ : (τ υ : Ordᵀ) (A : ⟨ τ ⟩ → Ordᵀ) (B : ⟨ υ ⟩ → Ordᵀ)
+   (f : ⟨ τ ⟩ → ⟨ υ ⟩)
+   (g : (x : ⟨ τ ⟩) → ⟨ A x ⟩ → ⟨ B (f x) ⟩)
+ → is-order-reflecting τ υ f
+ → is-embedding f
+ → ((x : ⟨ τ ⟩) → is-order-reflecting (A x) (B (f x)) (g x))
+ → is-order-reflecting (∑ τ A) (∑ υ B) (pair-fun f g)
+Lemma-5-14-2-topped = pair-fun-is-order-reflecting
 
 -- rem:lex-not-extensional
 Remark-5-15 : is-extensional _≺ˢ_ → EM 𝓤₀
@@ -1826,8 +1901,21 @@ Remark-5-15' : Extensionality-of-Ordinal-Indexed-Sums 𝓤₁ → EM 𝓤₀
 Remark-5-15' = extensionality-of-ordinal-indexed-sums-gives-EM (pe 𝓤₀)
 
 -- lem:trichotomous-sum
-Lemma-5-16 : (τ : Ordinal₃ 𝓤) → (⟨ τ ⟩ → Ordinal₃ 𝓤) → Ordinal₃ 𝓤
-Lemma-5-16 = ∑³
+Lemma-5-16 : (τ : Ordinal₃ 𝓤) (υ : ⟨ τ ⟩ → Ordinal 𝓤)
+           → is-well-order (sum.order (underlying-order τ)
+                                      (λ {x} → underlying-order (υ x)))
+Lemma-5-16 (α , t) υ =
+ sum-cotransitive.well-order fe
+  (underlying-order α)
+  (λ {x} → underlying-order (υ x))
+  (tricho-gives-cotrans (underlying-order α) (Transitivity α) t)
+  (is-well-ordered α)
+  (λ x → is-well-ordered (υ x))
+
+Lemma-5-16-trichotomous : (τ : Ordinal₃ 𝓤)
+                        → (⟨ τ ⟩ → Ordinal₃ 𝓤)
+                        → Ordinal₃ 𝓤
+Lemma-5-16-trichotomous = ∑³
 
 -- def:topped
 Definition-5-17 : (𝓤 : Universe) → 𝓤 ⁺ ̇
