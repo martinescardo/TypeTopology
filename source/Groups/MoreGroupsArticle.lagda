@@ -1436,9 +1436,8 @@ Section 10. Discussion
 
 Labels: Section 10 = sec:discussion.
 
-The paper proves nothing in this section. Its four numbered items are
-questions, and we record each of them as the type that it asks to be
-inhabited.
+The four numbered items of this section are questions, and we record
+each of them as the type that it asks to be inhabited.
 
 Labels: Question 10.1 = q:hset, Question 10.2 = q:without-univalence,
 Question 10.3 = q:decidable-equality, Question 10.4 = q:powerset.
