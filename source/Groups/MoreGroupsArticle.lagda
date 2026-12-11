@@ -155,12 +155,15 @@ import UF.Size-TruncatedConnected
 
 Section 2. Setting
 
-Labels: Section 2 = sec:setting, Section 2.3 = sec:quotients.
+Labels: Section 2 = sec:setting, Section 2.4 = sec:quotients.
 
 The first subsection of the paper lists the types and the universes we
-work with, and the notions of proposition, set and embedding. The
-entries below are those of its claim, of the subsection on sizes and
-of the subsection on set quotients.
+work with, the lifting of a type to a larger universe, and the notions
+of proposition, set, embedding and equivalence. The second lists the
+assumptions that the sections of the paper draw on, and has no
+entries. The entries below are those of the claim of the first
+subsection, of the subsection on sizes and of the subsection on set
+quotients.
 
 \begin{code}
 
