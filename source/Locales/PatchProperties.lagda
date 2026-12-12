@@ -847,23 +847,6 @@ We define the following basis for Patch:
  ℬ-patch : Fam 𝓤 ⟨ 𝒪 Patchₛ-X ⟩
  ℬ-patch = ⁅ 𝔠 k ⋏ 𝔬 l ∣ (k , l) ∶ (index ℬ × index ℬ) ⁆
 
- ℬ-patch-consists-of-clopens : consists-of-clopens (𝒪 Patch-X) ℬ-patch holds
- ℬ-patch-consists-of-clopens (k , l) = (𝔬 k ∨[ 𝒪 Patch-X ] 𝔠 l) , ※
-  where
-   open PatchComplementation X σᴰ
-
-   † : is-boolean-complement-of (𝒪 Patch-X) (𝔠 k) (𝔬 k) holds
-   † = closed-complements-open (ℬ [ k ]) (𝕜 k)
-
-   ‡ : is-boolean-complement-of (𝒪 Patch-X) (𝔬 l) (𝔠 l) holds
-   ‡ = open-complements-closed (ℬ [ l ]) (𝕜 l)
-
-   ※ : is-boolean-complement-of
-        (𝒪 Patch-X)
-        (𝔬 k ∨[ 𝒪 Patch-X ] 𝔠 l)
-        (𝔠 k ∧[ 𝒪 Patch-X ] 𝔬 l) holds
-   ※ = ∧-complement (𝒪 Patch-X) † ‡
-
  ℬ-patchₛ-consists-of-clopens : consists-of-clopens (𝒪 Patchₛ-X) ℬ-patch holds
  ℬ-patchₛ-consists-of-clopens (k , l) = (𝔬 k ∨[ 𝒪 Patchₛ-X ] 𝔠 l) , ※
   where
@@ -1177,46 +1160,11 @@ module PatchStoneᴰ (X : Locale (𝓤 ⁺) 𝓤 𝓤) (σᴰ : spectralᴰ X) w
                       ϵ-is-a-perfect-map
                       X-is-compact
 
- patch-is-compact : is-compact Patch-X holds
- patch-is-compact S δ p = ∥∥-rec ∃-is-prop γ (patchₛ-is-compact S ζ †)
-  where
-   γ : (Σ i ꞉ index S , (𝟏[ 𝒪 Patchₛ-X ] ≼ᵏ (S [ i ])) holds)
-     → ∃ i ꞉ index S , (𝟏[ 𝒪 Patch-X ] ≼ (S [ i ])) holds
-   γ (i , q) = ∣ i , ≼ᵏ-implies-≼ 𝟏[ 𝒪 Patch-X ] (S [ i ]) q ∣
-
-   ζ : is-directed (𝒪 Patchₛ-X) S holds
-   ζ = pr₁ δ , †
-    where
-     † : (i j : index S) → (Ǝ k ꞉ index S , (((S [ i ]) ≼ᵏ (S [ k ]))
-                                           ∧ ((S [ j ]) ≼ᵏ (S [ k ]))) holds) holds
-     † i j = ∥∥-rec ∃-is-prop ‡ (pr₂ δ i j)
-      where
-       ‡ : _
-       ‡ (k , φ , ψ) = ∣ k
-                       , ≼-implies-≼ᵏ (S [ i ]) (S [ k ]) φ
-                       , ≼-implies-≼ᵏ (S [ j ]) (S [ k ]) ψ ∣
-
-   † : (𝟏[ 𝒪 Patch-X ] ≼ᵏ ⋁ₙ S) holds
-   † = ≼-implies-≼ᵏ 𝟏[ 𝒪 Patch-X ] (⋁ₙ S) p
-
 \end{code}
 
 \begin{code}
 
  open BasisOfPatch X σᴰ
-
- ℬ-patch-β↑ : directed-basis-forᴰ (𝒪 Patch-X) ℬ-patch-↑
- ℬ-patch-β↑ U = pr₁ Σ-assoc (β↑ U , δ)
-  where
-   β↑ : is-basis-for (𝒪 Patch-X) (directify (𝒪 Patch-X) ℬ-patch)
-   β↑ = directified-basis-is-basis (𝒪 Patch-X) ℬ-patch ℬ-is-basis-for-patch
-
-   δ : is-directed (𝒪 Patch-X) ⁅ ℬ-patch-↑ [ j ] ∣ j ε pr₁ (β↑ U) ⁆ holds
-   δ = covers-of-directified-basis-are-directed
-        (𝒪 Patch-X)
-        ℬ-patch
-        ℬ-is-basis-for-patch
-        U
 
  ℬ-patchₛ-β↑ : directed-basis-forᴰ (𝒪 Patchₛ-X) ℬ-patch-↑
  ℬ-patchₛ-β↑ U = pr₁ Σ-assoc (β↑ U , δ)
@@ -1230,16 +1178,6 @@ module PatchStoneᴰ (X : Locale (𝓤 ⁺) 𝓤 𝓤) (σᴰ : spectralᴰ X) w
         ℬ-patch
         ℬ-is-basis-for-patchₛ
         U
-
- patch-zero-dimensionalᴰ : zero-dimensionalᴰ (𝒪 Patch-X)
- patch-zero-dimensionalᴰ = ℬ-patch-↑ , ℬ-patch-β↑ , †
-  where
-   †  : consists-of-clopens (𝒪 Patch-X) ℬ-patch-↑ holds
-   † []       = 𝟎-is-clopen (𝒪 Patch-X)
-   † (i ∷ is) = clopens-are-closed-under-∨ (𝒪 Patch-X) (ℬ-patch [ i ]) (ℬ-patch-↑ [ is ]) (ℬ-patch-consists-of-clopens i) († is)
-
- patch-zero-dimensional : is-zero-dimensional (𝒪 Patch-X) holds
- patch-zero-dimensional = ∣ patch-zero-dimensionalᴰ ∣
 
  ℬ-patch-↑-is-directed-basisₛ : is-directed-basis (𝒪 Patchₛ-X) ℬ-patch-↑
  ℬ-patch-↑-is-directed-basisₛ =
@@ -1275,32 +1213,6 @@ module PatchStoneᴰ (X : Locale (𝓤 ⁺) 𝓤 𝓤) (σᴰ : spectralᴰ X) w
  patchₛ-is-spectral : is-spectral Patchₛ-X holds
  patchₛ-is-spectral =
   spectralᴰ-gives-spectrality Patchₛ-X patchₛ-spectralᴰ
-
-\end{code}
-
-\begin{code}
-
-
-{--
-
-module PatchStone (X : Locale (𝓤 ⁺) 𝓤 𝓤) (σ : is-spectral X holds) where
-
- open PatchConstruction X σ renaming (Patch to Patch-X)
-
- patch-is-stone : is-stone Patch-X holds
- patch-is-stone = ∥∥-rec (holds-is-prop (is-stone (𝒪 Patch-X))) γ σ
-  where
-   γ : spectralᴰ X → is-stone Patch-X holds
-   γ σᴰ = let
-           open PatchStoneᴰ X σᴰ
-          in
-           patch-is-compact , patch-zero-dimensional
-
- patch-is-spectral : is-spectral (𝒪 Patch-X) holds
- patch-is-spectral = stone-locales-are-spectral (𝒪 Patch-X) patch-is-stone
-
---}
-
 
 \end{code}
 

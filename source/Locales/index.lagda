@@ -375,12 +375,14 @@ The modules below contain:
   2. Properties of the patch locale
   3. The universal property of the patch locale (with contributions by
      Igor Arrieta)
+  4. The patch locale is Stone
 
 \begin{code}
 
 import Locales.PatchLocale              -- (1)
 import Locales.PatchProperties          -- (2)
 import Locales.UniversalPropertyOfPatch -- (3)
+import Locales.PatchIsStone             -- (4)
 
 \end{code}
 
