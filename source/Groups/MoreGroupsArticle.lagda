@@ -278,12 +278,12 @@ Section 3. More types in the next universe
 
 Labels: Section 3 = sec:more-types.
 
-Theorem 3.3 has two entries. The first follows the proof of the paper,
+Corollary 3.3 has two entries. The first follows the proof of the paper,
 from the module generalized-Coquand-streamlined, and the second is
 universes-are-large of UF.Size, which is proved from the older file
 Various.LawvereFPT.
 
-Labels: Theorem 3.3 = thm:universe-no-copy.
+Labels: Corollary 3.3 = cor:universe-no-copy.
 
 \begin{code}
 
@@ -305,12 +305,12 @@ Lemma-3-2 : (A : 𝓤 ̇ ) (S : 𝓤 ̇ → A) (T : A → 𝓤 ̇ )
           → ¬ ((X : 𝓤 ̇ ) → T (S X) ≃ X)
 Lemma-3-2 A S T = generalized-Coquand-streamlined.Lemma₂ A T S
 
--- thm:universe-no-copy
-Theorem-3-3 : ¬ ((𝓤 ̇ ) is 𝓤 small)
-Theorem-3-3 (X , e) = generalized-Coquand-streamlined.Theorem (X , ≃-sym e)
+-- cor:universe-no-copy
+Corollary-3-3 : ¬ ((𝓤 ̇ ) is 𝓤 small)
+Corollary-3-3 (X , e) = generalized-Coquand-streamlined.Theorem (X , ≃-sym e)
 
-Theorem-3-3' : ¬ ((𝓤 ̇ ) is 𝓤 small)
-Theorem-3-3' = universes-are-large
+Corollary-3-3' : ¬ ((𝓤 ̇ ) is 𝓤 small)
+Corollary-3-3' = universes-are-large
 
 -- def:universe-embedding
 Definition-3-4 : (𝓤 ̇ → 𝓥 ̇ ) → 𝓤 ⁺ ⊔ 𝓥 ̇
@@ -344,11 +344,11 @@ paper's form, and record the four entries of TypeTopology after it.
 
 \begin{code}
 
--- prop:universe-embedding-no-section
-Proposition-3-5 : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
-                → is-universe-embedding f
-                → ¬ has-section f
-Proposition-3-5 {𝓤} f i (s , η) = universes-are-large (X , e)
+-- thm:universe-embedding-no-section
+Theorem-3-5 : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
+            → is-universe-embedding f
+            → ¬ has-section f
+Theorem-3-5 {𝓤} f i (s , η) = universes-are-large (X , e)
  where
   X : 𝓤 ̇
   X = s (𝓤 ̇ )
@@ -359,32 +359,32 @@ Proposition-3-5 {𝓤} f i (s , η) = universes-are-large (X , e)
   e : X ≃ (𝓤 ̇ )
   e = transport (X ≃_) p (≃-sym (i X))
 
-Proposition-3-5' : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
-                 → is-universe-embedding f
-                 → ¬ is-equiv f
-Proposition-3-5' f i j = Proposition-3-5 f i (equivs-have-sections f j)
+Theorem-3-5' : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
+             → is-universe-embedding f
+             → ¬ is-equiv f
+Theorem-3-5' f i j = Theorem-3-5 f i (equivs-have-sections f j)
 
-Proposition-3-5'' : ¬ has-section (Lift {𝓤} (𝓤 ⁺))
-Proposition-3-5'' = Proposition-3-5 (Lift _) (Lift-is-universe-embedding _)
+Theorem-3-5'' : ¬ has-section (Lift {𝓤} (𝓤 ⁺))
+Theorem-3-5'' = Theorem-3-5 (Lift _) (Lift-is-universe-embedding _)
 
-Proposition-3-5''' : ¬ is-equiv (Lift {𝓤} (𝓤 ⁺))
-Proposition-3-5''' = Proposition-3-5' (Lift _) (Lift-is-universe-embedding _)
+Theorem-3-5''' : ¬ is-equiv (Lift {𝓤} (𝓤 ⁺))
+Theorem-3-5''' = Theorem-3-5' (Lift _) (Lift-is-universe-embedding _)
 
-Proposition-3-5-ua : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
-                   → is-universe-embedding f
-                   → ¬ has-section f
-Proposition-3-5-ua = successive-universe-embeddings-dont-have-sections
+Theorem-3-5-ua : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
+               → is-universe-embedding f
+               → ¬ has-section f
+Theorem-3-5-ua = successive-universe-embeddings-dont-have-sections
 
-Proposition-3-5-ua' : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
-                    → is-universe-embedding f
-                    → ¬ is-equiv f
-Proposition-3-5-ua' = successive-universe-embeddings-are-not-equivs
+Theorem-3-5-ua' : (f : 𝓤 ̇ → 𝓤 ⁺ ̇ )
+                → is-universe-embedding f
+                → ¬ is-equiv f
+Theorem-3-5-ua' = successive-universe-embeddings-are-not-equivs
 
-Proposition-3-5-ua'' : ¬ has-section (Lift {𝓤} (𝓤 ⁺))
-Proposition-3-5-ua'' = Lift-doesnt-have-section
+Theorem-3-5-ua'' : ¬ has-section (Lift {𝓤} (𝓤 ⁺))
+Theorem-3-5-ua'' = Lift-doesnt-have-section
 
-Proposition-3-5-ua''' : ¬ is-equiv (Lift {𝓤} (𝓤 ⁺))
-Proposition-3-5-ua''' = Lift-is-not-equiv
+Theorem-3-5-ua''' : ¬ is-equiv (Lift {𝓤} (𝓤 ⁺))
+Theorem-3-5-ua''' = Lift-is-not-equiv
 
 \end{code}
 
