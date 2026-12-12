@@ -266,11 +266,12 @@ open import TypeTopology.GenericConvergentSequenceCompactness fe
 
 module modulus-of-discontinuity (f : ℕ∞ → ℕ) where
 
- g : (u : ℕ∞)
-   → Σ v₀ ꞉ ℕ∞ , (f (max u v₀) ＝ f ∞ → (v : ℕ∞) → f (max u v) ＝ f ∞)
- g u = ℕ∞-Compact∙
-        (λ v → f (max u v) ＝ f ∞)
-        (λ v → ℕ-is-discrete (f (max u v)) (f ∞))
+ opaque
+  g : (u : ℕ∞)
+    → Σ v₀ ꞉ ℕ∞ , (f (max u v₀) ＝ f ∞ → (v : ℕ∞) → f (max u v) ＝ f ∞)
+  g u = ℕ∞-Compact∙
+         (λ v → f (max u v) ＝ f ∞)
+         (λ v → ℕ-is-discrete (f (max u v)) (f ∞))
 
  G : ℕ∞ → ℕ∞
  G u = max u (pr₁ (g u))
