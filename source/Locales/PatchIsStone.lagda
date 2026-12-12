@@ -22,27 +22,16 @@ module Locales.PatchIsStone
         (fe : Fun-Ext)
         (sr : Set-Replacement pt) where
 
-open import Locales.AdjointFunctorTheoremForFrames pt fe
-open import Locales.CharacterisationOfContinuity pt fe
 open import Locales.Clopen      pt fe sr
-open import Locales.CompactRegular pt fe using (∨-is-scott-continuous)
 open import Locales.Compactness.Definition pt fe
 open import Locales.Complements pt fe
 open import Locales.ContinuousMap.Definition pt fe
 open import Locales.ContinuousMap.FrameHomomorphism-Definition pt fe
 open import Locales.ContinuousMap.FrameHomomorphism-Properties pt fe
 open import Locales.Frame pt fe
-open import Locales.HeytingImplication pt fe
-open import Locales.Sublocale.Nucleus pt fe
 open import Locales.PatchLocale pt fe sr
 open import Locales.PatchProperties pt fe sr
-open import Locales.PerfectMaps pt fe
-open import Locales.Regular pt fe sr
 open import Locales.SmallBasis pt fe sr
-open import Locales.Spectrality.SpectralLocale pt fe
-open import Locales.Spectrality.SpectralMap    pt fe
-open import Locales.Stone pt fe sr
-open import Locales.StoneImpliesSpectral pt fe sr
 open import Locales.ZeroDimensionality pt fe sr
 open import MLTT.List hiding ([_])
 open import MLTT.Spartan hiding (𝟚)
@@ -136,6 +125,10 @@ module PatchIsStoneᴰ (X : Locale (𝓤 ⁺) 𝓤 𝓤) (σᴰ : spectralᴰ X)
 \begin{code}
 
 {--
+
+open import Locales.Spectrality.SpectralLocale pt fe
+open import Locales.Stone pt fe sr
+open import Locales.StoneImpliesSpectral pt fe sr
 
 module PatchStone (X : Locale (𝓤 ⁺) 𝓤 𝓤) (σ : is-spectral X holds) where
 
