@@ -32,7 +32,7 @@ and WLPO and MP together give LPO, by MP-and-WLPO-give-LPO.
 
 \begin{code}
 
-{-# OPTIONS --safe --without-K --lossy-unification #-}
+{-# OPTIONS --safe --without-K #-}
 
 open import MLTT.Spartan
 open import UF.FunExt
@@ -1768,7 +1768,7 @@ induction.
    I e m =
     Cases (order-split n m)
      (λ (l : n < m)
-     → g (maxℕ n m)        ＝⟨ ap g (max-ord→ n m (≤-trans _ _ _ (≤-succ n) l)) ⟩
+     → g (maxℕ n m)        ＝⟨ ap g (max-ord→ n m (≤-trans n (succ n) m (≤-succ n) l)) ⟩
        g m                 ＝⟨ ap g ((max-ord→ (succ n) m l)⁻¹) ⟩
        g (maxℕ (succ n) m) ＝⟨ μ m ⟩
        g (succ n)          ＝⟨ e ⟩
@@ -1799,10 +1799,10 @@ induction.
   g (succ n)                   ∎
   where
    I : maxℕ (succ n) m ＝ maxℕ n (maxℕ (succ n) m)
-   I = (max-ord→ n _
-         (≤-trans _ _ _
+   I = (max-ord→ n (maxℕ (succ n) m)
+         (≤-trans n (succ n) (maxℕ (succ n) m)
            (≤-succ n)
-           (max-ord← _ _
+           (max-ord← (succ n) (maxℕ (succ n) m)
              (maxℕ (succ n) (maxℕ (succ n) m) ＝⟨ II ⟩
               maxℕ (maxℕ (succ n) (succ n)) m ＝⟨ III ⟩
               maxℕ (succ n) m                 ∎))))⁻¹
@@ -1840,15 +1840,16 @@ eventual constancy data.
 
 \begin{code}
 
- eventual-constancy-property-gives-eventual-constancy-data
-  : (g : ℕ → ℕ)
-  → is-eventually-constant g
-  → eventual-constancy-data g
- eventual-constancy-property-gives-eventual-constancy-data g
-  = exit-truncation⁺
-    (_is-modulus-of-constancy-of g)
-    (being-modulus-of-constancy-is-prop g)
-    (conditional-decidability-of-being-modulus-of-constancy g)
+ opaque
+  eventual-constancy-property-gives-eventual-constancy-data
+   : (g : ℕ → ℕ)
+   → is-eventually-constant g
+   → eventual-constancy-data g
+  eventual-constancy-property-gives-eventual-constancy-data g
+   = exit-truncation⁺
+     (_is-modulus-of-constancy-of g)
+     (being-modulus-of-constancy-is-prop g)
+     (conditional-decidability-of-being-modulus-of-constancy g)
 
 \end{code}
 
@@ -1865,17 +1866,20 @@ minimal modulus of (eventual) constancy.
 
 \begin{code}
 
- eventual-constancy-data-minimality
-  : (g : ℕ → ℕ)
-    (s : is-eventually-constant g)
-    (m : ℕ)
-  → m is-modulus-of-constancy-of g
-  → mod-const-of g (evc-data g s) ≤ m
- eventual-constancy-data-minimality g
-  = exit-truncation⁺-minimality
-     (_is-modulus-of-constancy-of g)
-     (being-modulus-of-constancy-is-prop g)
-     (conditional-decidability-of-being-modulus-of-constancy g)
+ opaque
+  unfolding eventual-constancy-property-gives-eventual-constancy-data
+
+  eventual-constancy-data-minimality
+   : (g : ℕ → ℕ)
+     (s : is-eventually-constant g)
+     (m : ℕ)
+   → m is-modulus-of-constancy-of g
+   → mod-const-of g (evc-data g s) ≤ m
+  eventual-constancy-data-minimality g
+   = exit-truncation⁺-minimality
+      (_is-modulus-of-constancy-of g)
+      (being-modulus-of-constancy-is-prop g)
+      (conditional-decidability-of-being-modulus-of-constancy g)
 
 \end{code}
 
@@ -1986,22 +1990,26 @@ open import TypeTopology.ConvergentSequenceHasInf fe using (ℕ∞-has-inf)
 _is-ℕ∞-modulus-of-continuity-of_ : ℕ∞ → (ℕ∞ → ℕ) → 𝓤₀ ̇
 v is-ℕ∞-modulus-of-continuity-of f = (u : ℕ∞) → f (max v u) ＝ f ∞
 
-_is-least-ℕ∞-modulus-of-continuity-of_ : ℕ∞ → (ℕ∞ → ℕ) → 𝓤₀ ̇
-v₀ is-least-ℕ∞-modulus-of-continuity-of f
- = (v₀ is-ℕ∞-modulus-of-continuity-of f)
- × ((v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → v₀ ≼ v)
+opaque
+ _is-least-ℕ∞-modulus-of-continuity-of_ : ℕ∞ → (ℕ∞ → ℕ) → 𝓤₀ ̇
+ v₀ is-least-ℕ∞-modulus-of-continuity-of f
+  = (v₀ is-ℕ∞-modulus-of-continuity-of f)
+  × ((v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → v₀ ≼ v)
 
-least-ℕ∞-modulus-of-continuity-is-modulus
- : {v₀ : ℕ∞} {f : ℕ∞ → ℕ}
- → v₀ is-least-ℕ∞-modulus-of-continuity-of f
- → v₀ is-ℕ∞-modulus-of-continuity-of f
-least-ℕ∞-modulus-of-continuity-is-modulus = pr₁
+opaque
+ unfolding _is-least-ℕ∞-modulus-of-continuity-of_
 
-least-ℕ∞-modulus-of-continuity-is-lower-bound
- : {v₀ : ℕ∞} {f : ℕ∞ → ℕ}
- → v₀ is-least-ℕ∞-modulus-of-continuity-of f
- → (v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → v₀ ≼ v
-least-ℕ∞-modulus-of-continuity-is-lower-bound = pr₂
+ least-ℕ∞-modulus-of-continuity-is-modulus
+  : {v₀ : ℕ∞} {f : ℕ∞ → ℕ}
+  → v₀ is-least-ℕ∞-modulus-of-continuity-of f
+  → v₀ is-ℕ∞-modulus-of-continuity-of f
+ least-ℕ∞-modulus-of-continuity-is-modulus = pr₁
+
+ least-ℕ∞-modulus-of-continuity-is-lower-bound
+  : {v₀ : ℕ∞} {f : ℕ∞ → ℕ}
+  → v₀ is-least-ℕ∞-modulus-of-continuity-of f
+  → (v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → v₀ ≼ v
+ least-ℕ∞-modulus-of-continuity-is-lower-bound = pr₂
 
 ∞-is-ℕ∞-modulus-of-continuity
  : (f : ℕ∞ → ℕ)
@@ -2019,40 +2027,44 @@ the discontinuity degree of f.
 
 \begin{code}
 
-least-ℕ∞-modulus-of-continuity
- : (f : ℕ∞ → ℕ)
- → Σ v₀ ꞉ ℕ∞ , v₀ is-least-ℕ∞-modulus-of-continuity-of f
-least-ℕ∞-modulus-of-continuity f = v₀ , IV , V
- where
-  A : ℕ∞ → 𝓤₀ ̇
-  A = _is-ℕ∞-modulus-of-continuity-of f
+opaque
+ unfolding _is-least-ℕ∞-modulus-of-continuity-of_
 
-  δ : (v : ℕ∞) → is-decidable (v is-ℕ∞-modulus-of-continuity-of f)
-  δ v = ℕ∞-Π-Compact
-         (λ u → f (max v u) ＝ f ∞)
-         (λ u → ℕ-is-discrete (f (max v u)) (f ∞))
+ least-ℕ∞-modulus-of-continuity
+  : (f : ℕ∞ → ℕ)
+  → Σ v₀ ꞉ ℕ∞ , v₀ is-least-ℕ∞-modulus-of-continuity-of f
+ least-ℕ∞-modulus-of-continuity f = v₀ , IV , V
+  where
+   A : ℕ∞ → 𝓤₀ ̇
+   A = _is-ℕ∞-modulus-of-continuity-of f
 
-  p : ℕ∞ → 𝟚
-  p = characteristic-map A δ
+   opaque
+    δ : (v : ℕ∞) → is-decidable (v is-ℕ∞-modulus-of-continuity-of f)
+    δ v = ℕ∞-Π-Compact
+           (λ u → f (max v u) ＝ f ∞)
+           (λ u → ℕ-is-discrete (f (max v u)) (f ∞))
 
-  I : (v : ℕ∞) → p v ＝ ₀ → v is-ℕ∞-modulus-of-continuity-of f
-  I = characteristic-map-property₀ A δ
+   p : ℕ∞ → 𝟚
+   p = characteristic-map A δ
 
-  II : (v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → p v ＝ ₀
-  II = characteristic-map-property₀-back A δ
+   I : (v : ℕ∞) → p v ＝ ₀ → v is-ℕ∞-modulus-of-continuity-of f
+   I = characteristic-map-property₀ A δ
 
-  III : Σ v₀ ꞉ ℕ∞ , (p v₀ ＝ ₀) × ((v : ℕ∞) → p v ＝ ₀ → v₀ ≼ v)
-  III = has-inf-gives-least-root _≼_ ℕ∞-has-inf p
-         (¬¬-intro (∞ , II ∞ (∞-is-ℕ∞-modulus-of-continuity f)))
+   II : (v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → p v ＝ ₀
+   II = characteristic-map-property₀-back A δ
 
-  v₀ : ℕ∞
-  v₀ = pr₁ III
+   III : Σ v₀ ꞉ ℕ∞ , (p v₀ ＝ ₀) × ((v : ℕ∞) → p v ＝ ₀ → v₀ ≼ v)
+   III = has-inf-gives-least-root _≼_ ℕ∞-has-inf p
+          (¬¬-intro (∞ , II ∞ (∞-is-ℕ∞-modulus-of-continuity f)))
 
-  IV : v₀ is-ℕ∞-modulus-of-continuity-of f
-  IV = I v₀ (pr₁ (pr₂ III))
+   v₀ : ℕ∞
+   v₀ = pr₁ III
 
-  V : (v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → v₀ ≼ v
-  V v m = pr₂ (pr₂ III) v (II v m)
+   IV : v₀ is-ℕ∞-modulus-of-continuity-of f
+   IV = I v₀ (pr₁ (pr₂ III))
+
+   V : (v : ℕ∞) → v is-ℕ∞-modulus-of-continuity-of f → v₀ ≼ v
+   V v m = pr₂ (pr₂ III) v (II v m)
 
 discontinuity-degree : (ℕ∞ → ℕ) → ℕ∞
 discontinuity-degree f = pr₁ (least-ℕ∞-modulus-of-continuity f)
@@ -2268,22 +2280,26 @@ module Π-compactness-and-uniform-continuity
  _is-ℕ∞-modulus-of-uc-of_ : ℕ∞ → (𝟚ᴺ → N) → 𝓤 ̇
  v is-ℕ∞-modulus-of-uc-of f = (α β : 𝟚ᴺ) → α ↾ v ＝ β ↾ v → f α ＝ f β
 
- _is-least-ℕ∞-modulus-of-uc-of_ : ℕ∞ → (𝟚ᴺ → N) → 𝓤 ̇
- v₀ is-least-ℕ∞-modulus-of-uc-of f
-  = (v₀ is-ℕ∞-modulus-of-uc-of f)
-  × ((v : ℕ∞) → v is-ℕ∞-modulus-of-uc-of f → v₀ ≼ v)
+ opaque
+  _is-least-ℕ∞-modulus-of-uc-of_ : ℕ∞ → (𝟚ᴺ → N) → 𝓤 ̇
+  v₀ is-least-ℕ∞-modulus-of-uc-of f
+   = (v₀ is-ℕ∞-modulus-of-uc-of f)
+   × ((v : ℕ∞) → v is-ℕ∞-modulus-of-uc-of f → v₀ ≼ v)
 
- least-ℕ∞-modulus-of-uc-is-modulus
-  : {v₀ : ℕ∞} {f : 𝟚ᴺ → N}
-  → v₀ is-least-ℕ∞-modulus-of-uc-of f
-  → v₀ is-ℕ∞-modulus-of-uc-of f
- least-ℕ∞-modulus-of-uc-is-modulus = pr₁
+ opaque
+  unfolding _is-least-ℕ∞-modulus-of-uc-of_
 
- least-ℕ∞-modulus-of-uc-is-lower-bound
-  : {v₀ : ℕ∞} {f : 𝟚ᴺ → N}
-  → v₀ is-least-ℕ∞-modulus-of-uc-of f
-  → (v : ℕ∞) → v is-ℕ∞-modulus-of-uc-of f → v₀ ≼ v
- least-ℕ∞-modulus-of-uc-is-lower-bound = pr₂
+  least-ℕ∞-modulus-of-uc-is-modulus
+   : {v₀ : ℕ∞} {f : 𝟚ᴺ → N}
+   → v₀ is-least-ℕ∞-modulus-of-uc-of f
+   → v₀ is-ℕ∞-modulus-of-uc-of f
+  least-ℕ∞-modulus-of-uc-is-modulus = pr₁
+
+  least-ℕ∞-modulus-of-uc-is-lower-bound
+   : {v₀ : ℕ∞} {f : 𝟚ᴺ → N}
+   → v₀ is-least-ℕ∞-modulus-of-uc-of f
+   → (v : ℕ∞) → v is-ℕ∞-modulus-of-uc-of f → v₀ ≼ v
+  least-ℕ∞-modulus-of-uc-is-lower-bound = pr₂
 
  ℕ∞-moduli-of-uc-extend-moduli-of-uc
   : (f : 𝟚ᴺ → N) (n : ℕ)
@@ -2397,7 +2413,7 @@ p : ℕ∞ → 𝟚 as that of 𝟚-to-ℕ ∘ p.
    m = modulus-of-continuity-of (𝟚-to-ℕ ∘ p) (c p)
 
    m-is-modulus : m is-modulus-of-continuity-of (𝟚-to-ℕ ∘ p)
-   m-is-modulus = modulus-of-continuity-property (c p)
+   m-is-modulus = modulus-of-continuity-property {𝟚-to-ℕ ∘ p} (c p)
 
    p-at-∞ : p ∞ ＝ ₀
    p-at-∞ = restriction-invariance-test-property₁ κ f ∞ (λ γ → refl)
@@ -2425,61 +2441,64 @@ where p is the restriction-invariance test of f.
  ℕ∞-modulus-of-uc κ f
   = discontinuity-degree (𝟚-to-ℕ ∘ restriction-invariance-test κ f)
 
- ℕ∞-modulus-of-uc-is-least
-  : (κ : is-Π-Compact 𝟚ᴺ {𝓤}) (f : 𝟚ᴺ → N)
-  → (ℕ∞-modulus-of-uc κ f) is-least-ℕ∞-modulus-of-uc-of f
- ℕ∞-modulus-of-uc-is-least κ f = IV , V
-  where
-   p : ℕ∞ → 𝟚
-   p = restriction-invariance-test κ f
+ opaque
+  unfolding _is-least-ℕ∞-modulus-of-uc-of_
 
-   g : ℕ∞ → ℕ
-   g = 𝟚-to-ℕ ∘ p
+  ℕ∞-modulus-of-uc-is-least
+   : (κ : is-Π-Compact 𝟚ᴺ {𝓤}) (f : 𝟚ᴺ → N)
+   → (ℕ∞-modulus-of-uc κ f) is-least-ℕ∞-modulus-of-uc-of f
+  ℕ∞-modulus-of-uc-is-least κ f = IV , V
+   where
+    p : ℕ∞ → 𝟚
+    p = restriction-invariance-test κ f
 
-   I : p ∞ ＝ ₀
-   I = restriction-invariance-test-property₁ κ f ∞ (λ γ → refl)
+    g : ℕ∞ → ℕ
+    g = 𝟚-to-ℕ ∘ p
 
-   II : (v : ℕ∞)
-      → v is-ℕ∞-modulus-of-continuity-of g
-      → f is-invariant-under-restriction-at v
-   II v m = restriction-invariance-test-property₀ κ f v
-             (p v         ＝⟨ ap p ((max-idemp fe v)⁻¹) ⟩
-              p (max v v) ＝⟨ 𝟚-to-ℕ-is-lc (m v) ⟩
-              p ∞         ＝⟨ I ⟩
-              ₀           ∎)
+    I : p ∞ ＝ ₀
+    I = restriction-invariance-test-property₁ κ f ∞ (λ γ → refl)
 
-   III : (v : ℕ∞)
-       → f is-invariant-under-restriction-at v
+    II : (v : ℕ∞)
        → v is-ℕ∞-modulus-of-continuity-of g
-   III v c u = ap 𝟚-to-ℕ
-                (p (max v u) ＝⟨ III₁ ⟩
-                 ₀           ＝⟨ I ⁻¹ ⟩
-                 p ∞         ∎)
-    where
-     III₀ : f is-invariant-under-restriction-at (max v u)
-     III₀ = restriction-invariance-is-upward-closed f v (max v u)
-             (max-≼-upper-bound v u)
-             c
+       → f is-invariant-under-restriction-at v
+    II v m = restriction-invariance-test-property₀ κ f v
+              (p v         ＝⟨ ap p ((max-idemp fe v)⁻¹) ⟩
+               p (max v v) ＝⟨ 𝟚-to-ℕ-is-lc (m v) ⟩
+               p ∞         ＝⟨ I ⟩
+               ₀           ∎)
 
-     III₁ : p (max v u) ＝ ₀
-     III₁ = restriction-invariance-test-property₁ κ f (max v u) III₀
+    III : (v : ℕ∞)
+        → f is-invariant-under-restriction-at v
+        → v is-ℕ∞-modulus-of-continuity-of g
+    III v c u = ap 𝟚-to-ℕ
+                 (p (max v u) ＝⟨ III₁ ⟩
+                  ₀           ＝⟨ I ⁻¹ ⟩
+                  p ∞         ∎)
+     where
+      III₀ : f is-invariant-under-restriction-at (max v u)
+      III₀ = restriction-invariance-is-upward-closed f v (max v u)
+              (max-≼-upper-bound v u)
+              c
 
-   H-is-least : (discontinuity-degree g) is-least-ℕ∞-modulus-of-continuity-of g
-   H-is-least = discontinuity-degree-is-least g
+      III₁ : p (max v u) ＝ ₀
+      III₁ = restriction-invariance-test-property₁ κ f (max v u) III₀
 
-   IV : (discontinuity-degree g) is-ℕ∞-modulus-of-uc-of f
-   IV = rl-implication
-         (ℕ∞-modulus-of-uc-iff-restriction-invariance f
-           (discontinuity-degree g))
-         (II (discontinuity-degree g)
-           (least-ℕ∞-modulus-of-continuity-is-modulus H-is-least))
+    H-is-least : (discontinuity-degree g) is-least-ℕ∞-modulus-of-continuity-of g
+    H-is-least = discontinuity-degree-is-least g
 
-   V : (v : ℕ∞) → v is-ℕ∞-modulus-of-uc-of f → discontinuity-degree g ≼ v
-   V v m = least-ℕ∞-modulus-of-continuity-is-lower-bound H-is-least v
-            (III v
-              (lr-implication
-                (ℕ∞-modulus-of-uc-iff-restriction-invariance f v)
-                m))
+    IV : (discontinuity-degree g) is-ℕ∞-modulus-of-uc-of f
+    IV = rl-implication
+          (ℕ∞-modulus-of-uc-iff-restriction-invariance f
+            (discontinuity-degree g))
+          (II (discontinuity-degree g)
+            (least-ℕ∞-modulus-of-continuity-is-modulus H-is-least))
+
+    V : (v : ℕ∞) → v is-ℕ∞-modulus-of-uc-of f → discontinuity-degree g ≼ v
+    V v m = least-ℕ∞-modulus-of-continuity-is-lower-bound H-is-least v
+             (III v
+               (lr-implication
+                 (ℕ∞-modulus-of-uc-iff-restriction-invariance f v)
+                 m))
 
 \end{code}
 
@@ -2517,7 +2536,7 @@ formulate the apartness of an element u of ℕ∞ from ∞ as u ≺ ∞.
             (rl-implication (ℕ∞-moduli-of-uc-extend-moduli-of-uc f n) m)
 
      IV : H ⊑ n
-     IV = not-⊏-is-⊒ (λ (a : n ⊏ H) → ≼-gives-not-≺ H (ι n) III (n , refl , a))
+     IV = not-⊏-is-⊒ {n} {H} (λ (a : n ⊏ H) → ≼-gives-not-≺ H (ι n) III (n , refl , a))
 
      V : is-finite H
      V = bounded-is-finite fe n H IV
