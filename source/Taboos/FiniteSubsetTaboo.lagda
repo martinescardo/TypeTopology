@@ -193,5 +193,86 @@ finite-subset-property-gives-EM 𝓤 pe ϡ =
 
 \end{code}
 
-TODO: prove the converse direction of `is-discrete X` implies
-`finite-subset-property X`.
+The converse direction, that every discrete type has hereditary
+Kuratowski-finiteness, is itself a constructive taboo, already for the
+one-point type `𝟙`, which is discrete.
+
+Given a proposition `P`, take `F` to be the full subset of `𝟙`, which is
+Kuratowski-finite via an enumeration by `Fin 1`, and take `S` to be the
+subset `λ _ → P`, which is contained in `F`. A Kuratowski-finite
+enumeration of `S` decides `P`: if it has zero elements then `P` fails by
+Lemma 1, and otherwise `P` holds by Lemma 2. This is the argument of
+Lemma 1.1.5 of G. Manuell, Quantalic spectra of semirings, PhD thesis,
+University of Edinburgh, 2019 (arXiv:2201.06408).
+
+\begin{code}
+
+hereditary-Kuratowski-finiteness-for-𝟙-gives-EM :
+   {𝓤 : Universe}
+ → Kuratowski-finiteness-is-hereditary (𝟙 {𝓤}) holds
+ → EM 𝓤
+hereditary-Kuratowski-finiteness-for-𝟙-gives-EM {𝓤} ϡ P P-is-prop =
+ ∥∥-rec (decidability-of-prop-is-prop fe P-is-prop) † (ϡ F S ι φ)
+  where
+   F : 𝓟 (𝟙 {𝓤})
+   F _ = 𝟙 , 𝟙-is-prop
+
+   S : 𝓟 (𝟙 {𝓤})
+   S _ = P , P-is-prop
+
+   ι : S ⊆ F
+   ι _ _ = ⋆
+
+   e : Fin 1 → 𝕋 F
+   e _ = ⋆ , ⋆
+
+   σ : is-surjection e
+   σ (⋆ , ⋆) = ∣ 𝟎 , refl ∣
+
+   φ : is-Kuratowski-finite-subset F
+   φ = ∣ 1 , e , σ ∣
+
+   † : Σ n ꞉ ℕ , Fin n ↠ 𝕋 S → P + ¬ P
+   † (zero   , eˢ) = let
+                      ν : ¬ 𝕋 S
+                      ν = uncurry (having-empty-enumeration-entails-emptiness (𝕋 S)) eˢ
+                     in
+                      inr (λ p → ν (⋆ , p))
+   † (succ n , eˢ) = inl (pr₂ τ)
+    where
+     τ : 𝕋 S
+     τ = uncurry
+          (having-nonempty-enumeration-entails-inhabitedness (𝕋 S) (succ n) ⋆)
+          eˢ
+
+\end{code}
+
+This uses no propositional extensionality. Since `𝟙` is discrete, the
+converse direction gives excluded middle:
+
+\begin{code}
+
+discreteness-gives-hereditary-Kuratowski-finiteness-gives-EM :
+   {𝓤 : Universe}
+ → ((X : 𝓤 ̇ ) → is-discrete X → Kuratowski-finiteness-is-hereditary X holds)
+ → EM 𝓤
+discreteness-gives-hereditary-Kuratowski-finiteness-gives-EM ϕ =
+ hereditary-Kuratowski-finiteness-for-𝟙-gives-EM (ϕ 𝟙 𝟙-is-discrete)
+
+\end{code}
+
+Because the proof for `𝟙` needs neither propositional extensionality nor
+the type `Ω 𝓤` of the universe above, there is also a variant of
+`finite-subset-property-gives-EM` that quantifies over the types in `𝓤`,
+rather than `𝓤 ⁺`, and does not assume propositional extensionality:
+
+\begin{code}
+
+finite-subset-property-gives-EM' :
+   (𝓤 : Universe)
+ → ((X : 𝓤 ̇ ) → Kuratowski-finiteness-is-hereditary X holds)
+ → EM 𝓤
+finite-subset-property-gives-EM' 𝓤 ϡ =
+ hereditary-Kuratowski-finiteness-for-𝟙-gives-EM (ϡ 𝟙)
+
+\end{code}
