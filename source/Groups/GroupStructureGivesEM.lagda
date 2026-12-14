@@ -32,6 +32,7 @@ open import Groups.Type
       using (Group ; Group-structure ; multiplication ; unit ;
              unit-right ; assoc ; inv ; inv-left ; left-mult-is-lc)
 open import UF.ClassicalLogic
+open import UF.Embeddings
 open import UF.FunExt
 open import UF.NotNotStablePropositions
 open import UF.Subsingletons
@@ -122,17 +123,19 @@ module _ {𝓤 : Universe} where
  open import Ordinals.Type
  open import Ordinals.Underlying
 
+ equal-𝟘ₒ-is-¬¬-stable : (α : Ordinal 𝓤) → ¬¬-stable (α ＝ 𝟘ₒ)
+ equal-𝟘ₒ-is-¬¬-stable α ϕ = empty-gives-equal-𝟘ₒ ua α
+                              (λ a → ϕ (λ e → equal-𝟘ₒ-gives-empty ua α e a))
+
+ prop-ordinal-equal-𝟙ₒ : (P : 𝓤 ̇ ) (i : is-prop P)
+                       → P ↔ (prop-ordinal P i ＝ 𝟙ₒ)
+ prop-ordinal-equal-𝟙ₒ P i = holds-gives-equal-𝟙ₒ i ,
+                             (λ e → transport ⟨_⟩ (e ⁻¹) ⋆)
+
  group-structure-on-ordinals-gives-EM : Group-structure (Ordinal 𝓤) → EM 𝓤
  group-structure-on-ordinals-gives-EM =
-  group-structure-gives-EM 𝟘ₒ 𝟙ₒ I prop-ordinal II
-   where
-    I : (α : Ordinal 𝓤) → ¬¬-stable (α ＝ 𝟘ₒ)
-    I α ϕ = empty-gives-equal-𝟘ₒ ua α
-             (λ a → ϕ (λ e → equal-𝟘ₒ-gives-empty ua α e a))
-
-    II : (P : 𝓤 ̇ ) (i : is-prop P) → P ↔ (prop-ordinal P i ＝ 𝟙ₒ)
-    II P i = holds-gives-equal-𝟙ₒ i ,
-             (λ e → transport ⟨_⟩ (e ⁻¹) ⋆)
+  group-structure-gives-EM 𝟘ₒ 𝟙ₒ equal-𝟘ₒ-is-¬¬-stable prop-ordinal
+   prop-ordinal-equal-𝟙ₒ
 
 \end{code}
 
@@ -230,5 +233,140 @@ module _ (te : general-truncations-exist fe) {𝓤 : Universe} where
                         (λ X → is-singleton X , being-singleton-is-prop fe)
                         (e ⁻¹)
                         𝟙-is-singleton))
+
+\end{code}
+
+We now extend this to further types. The two conditions of the lemma
+are preserved by an embedding j : X → Y with decidable fibers, with the
+points j x₀ and j x₁ and the function j ∘ ι, because every element of Y
+either is j x for a unique x : X or is not in the image of j.
+
+\begin{code}
+
+module _ {X : 𝓥 ̇ } {Y : 𝓦 ̇ }
+         (j : X → Y)
+         (j-is-embedding : is-embedding j)
+         (j-is-decidable : each-fiber-of j is-decidable)
+         (x₀ x₁ : X)
+         (x₀-stable : (x : X) → ¬¬-stable (x ＝ x₀))
+         (ι : (P : 𝓤 ̇ ) → is-prop P → X)
+         (ι-property : (P : 𝓤 ̇ ) (i : is-prop P) → P ↔ (ι P i ＝ x₁))
+       where
+
+ private
+  j-lc : left-cancellable j
+  j-lc = embeddings-are-lc j j-is-embedding
+
+ decidable-embedding-preserves-stability : (y : Y) → ¬¬-stable (y ＝ j x₀)
+ decidable-embedding-preserves-stability y = γ (j-is-decidable y)
+  where
+   γ : is-decidable (fiber j y) → ¬¬-stable (y ＝ j x₀)
+   γ (inl (x , p)) ϕ = y    ＝⟨ p ⁻¹ ⟩
+                       j x  ＝⟨ ap j (x₀-stable x (¬¬-functor I ϕ)) ⟩
+                       j x₀ ∎
+    where
+     I : y ＝ j x₀ → x ＝ x₀
+     I q = j-lc (p ∙ q)
+   γ (inr ν) ϕ = 𝟘-elim (ϕ II)
+    where
+     II : ¬ (y ＝ j x₀)
+     II q = ν (x₀ , (q ⁻¹))
+
+ decidable-embedding-preserves-ι-property
+  : (P : 𝓤 ̇ ) (i : is-prop P)
+  → P ↔ (j (ι P i) ＝ j x₁)
+ decidable-embedding-preserves-ι-property P i =
+  (λ p → ap j (lr-implication (ι-property P i) p)) ,
+  (λ e → rl-implication (ι-property P i) (j-lc e))
+
+ group-structure-gives-EM-along-decidable-embedding
+  : Group-structure Y → EM 𝓤
+ group-structure-gives-EM-along-decidable-embedding =
+  group-structure-gives-EM (j x₀) (j x₁)
+   decidable-embedding-preserves-stability
+   (λ P i → j (ι P i))
+   decidable-embedding-preserves-ι-property
+
+\end{code}
+
+In particular, a group structure on the type of words over the
+ordinals, which the module Groups.Free quotients to construct the free
+group on the ordinals, gives excluded middle.
+
+\begin{code}
+
+module _ {𝓤 : Universe} where
+
+ open import Groups.Free
+ open import Ordinals.Arithmetic fe' using (𝟘ₒ ; 𝟙ₒ ; prop-ordinal)
+ open import Ordinals.Type using (Ordinal)
+
+ open free-group-construction (Ordinal 𝓤)
+       using (FA)
+       renaming (η to η₀ ;
+                 η-is-embedding to η₀-is-embedding ;
+                 η-is-decidable to η₀-is-decidable)
+
+ group-structure-on-words-over-ordinals-gives-EM
+  : Group-structure FA → EM 𝓤
+ group-structure-on-words-over-ordinals-gives-EM =
+  group-structure-gives-EM-along-decidable-embedding
+   η₀ η₀-is-embedding η₀-is-decidable 𝟘ₒ 𝟙ₒ equal-𝟘ₒ-is-¬¬-stable
+   prop-ordinal prop-ordinal-equal-𝟙ₒ
+
+\end{code}
+
+This does not extend to the quotient. The free group on the ordinals
+has a group structure, and the insertion of generators η is an
+embedding, so that the second condition of the lemma holds with η 𝟙ₒ
+and η ∘ ι. Hence the first condition, for the unit of the group, gives
+excluded middle. Equivalently, the equation η (ι P) · (η 𝟙ₒ)⁻¹ ＝ e,
+which holds if and only if P holds, is ¬¬-stable for every proposition
+P only in the presence of excluded middle.
+
+\begin{code}
+
+module _ {𝓤 : Universe} where
+
+ open import Groups.Type using (⟨_⟩)
+ open import Ordinals.Arithmetic fe' using (𝟙ₒ ; prop-ordinal)
+ open import Ordinals.Type using (Ordinal)
+
+ unit-stability-gives-EM
+  : (G : Group 𝓥) (h : Ordinal 𝓤 → ⟨ G ⟩)
+  → left-cancellable h
+  → ((g : ⟨ G ⟩) → ¬¬-stable (g ＝ unit G))
+  → EM 𝓤
+ unit-stability-gives-EM G h h-lc s =
+  group-structure-gives-EM (unit G) (h 𝟙ₒ) s
+   (λ P i → h (prop-ordinal P i))
+   (λ P i → (λ p → ap h (lr-implication (prop-ordinal-equal-𝟙ₒ P i) p)) ,
+            (λ e → rl-implication (prop-ordinal-equal-𝟙ₒ P i) (h-lc e)))
+   (pr₂ G)
+
+open import UF.PropTrunc
+
+module _ (pt : propositional-truncations-exist) {𝓤 : Universe} where
+
+ open import Groups.Free
+ open import Groups.Type using (⟨_⟩)
+ open import Ordinals.Equivalence
+ open import Ordinals.Type using (Ordinal)
+
+ free-group-on-ordinals : good-freely-generated-group-exists
+                           (Ordinal 𝓤) (𝓤 ⁺) 𝓤
+ free-group-on-ordinals =
+  Theorem₂[free-groups-of-large-locally-small-types] pt fe pe
+   (Ordinal 𝓤) (the-type-of-ordinals-is-locally-small (ua 𝓤) fe)
+
+ open good-freely-generated-group-exists free-group-on-ordinals
+
+ unit-stability-in-free-group-on-ordinals-gives-EM
+  : ((g : ⟨ 𝓕 ⟩) → ¬¬-stable (g ＝ unit 𝓕))
+  → EM 𝓤
+ unit-stability-in-free-group-on-ordinals-gives-EM =
+  unit-stability-gives-EM 𝓕 η
+   (embeddings-are-lc η
+     (η-is-embedding (the-type-of-ordinals-is-a-set (ua 𝓤) fe)))
 
 \end{code}

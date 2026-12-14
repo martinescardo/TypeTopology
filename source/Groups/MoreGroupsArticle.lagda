@@ -162,8 +162,8 @@ work with, the lifting of a type to a larger universe, and the notions
 of proposition, set, embedding and equivalence. The second lists the
 assumptions that the sections of the paper draw on, and has no
 entries. The entries below are those of the claim of the first
-subsection, of the subsection on sizes and of the subsection on set
-quotients.
+subsection, of the subsection on size and of the subsection on set
+quotients and replacement.
 
 \begin{code}
 
@@ -1191,6 +1191,39 @@ Prose-lift-group' = Lifted-Group-is-isomorphic
 -- cor:lift-group-not-equiv
 Corollary-7-22 : ¬ is-equiv (Lift-Group {𝓤} (𝓤 ⁺))
 Corollary-7-22 = Lift-Group-structure-is-not-equiv pt
+
+\end{code}
+
+The remark that closes this section is formalized in the module
+Groups.GroupStructureGivesEM. Its second entry concerns the type of
+words over the ordinals, and its third entry the free group on the
+ordinals. This free group is given by the same theorem of the module
+Groups.Free as the group of the main theorem, in the module
+Groups.Large.
+
+\begin{code}
+
+-- rem:group-structures-em-transfer
+Remark-7-23 : {X : 𝓥 ̇ } {Y : 𝓦 ̇ } (j : X → Y)
+            → is-embedding j
+            → each-fiber-of j is-decidable
+            → (x₀ x₁ : X)
+            → ((x : X) → ¬¬ (x ＝ x₀) → x ＝ x₀)
+            → (ι : (P : 𝓤 ̇ ) → is-prop P → X)
+            → ((P : 𝓤 ̇ ) (i : is-prop P) → P ↔ (ι P i ＝ x₁))
+            → Group-structure Y
+            → EM 𝓤
+Remark-7-23 = group-structure-gives-EM-along-decidable-embedding
+
+Remark-7-23' : Group-structure (free-group-construction.FA (Ordinal 𝓤))
+             → EM 𝓤
+Remark-7-23' = group-structure-on-words-over-ordinals-gives-EM
+
+Remark-7-23'' : let 𝓕 = good-freely-generated-group-exists.𝓕
+                         (free-group-on-ordinals pt {𝓤})
+                in ((g : ⟪ 𝓕 ⟫) → ¬¬ (g ＝ unit 𝓕) → g ＝ unit 𝓕)
+                 → EM 𝓤
+Remark-7-23'' = unit-stability-in-free-group-on-ordinals-gives-EM pt
 
 \end{code}
 
