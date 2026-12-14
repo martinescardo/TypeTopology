@@ -147,14 +147,14 @@ SEARCH_URL = "https://www.cs.bham.ac.uk/~mhe/TypeTopologySearch.html"
 MAIN_INDEX = "index"
 
 CORNER = ('<div class="TypeTopologyCorner" style="position:fixed; top:8px; '
-          'right:8px; z-index:1; display:flex; gap:8px">{buttons}</div>')
+          'right:8px; z-index:1; display:flex; gap:6px">{buttons}</div>')
 
 BUTTON = ('<a class="TypeTopologyCornerButton" href="{href}" title="{title}" '
-          'aria-label="{title}" style="padding:8px; line-height:0; '
-          'background:white; border:2px solid #008B00; border-radius:8px; '
+          'aria-label="{title}" style="padding:6px; line-height:0; '
+          'background:white; border:2px solid #008B00; border-radius:7px; '
           'color:#008B00; box-shadow:0 2px 6px rgba(0,0,0,0.25)">{glyph}</a>')
 
-GLYPH = ('<svg width="28" height="28" viewBox="0 0 24 24" fill="none" '
+GLYPH = ('<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
          'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" '
          'stroke-linejoin="round">{shape}</svg>')
 
