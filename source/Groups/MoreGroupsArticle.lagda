@@ -1196,10 +1196,12 @@ Corollary-7-22 = Lift-Group-structure-is-not-equiv pt
 
 The remark that closes this section is formalized in the module
 Groups.GroupStructureGivesEM. Its second entry concerns the type of
-words over the ordinals, and its third entry the free group on the
-ordinals. This free group is given by the same theorem of the module
-Groups.Free as the group of the main theorem, in the module
+words of Section 7.2 on the ordinals, and its third entry the free
+group on the ordinals. This free group is given by the same theorem of
+the module Groups.Free as the group of the main theorem, in the module
 Groups.Large.
+
+Labels: Section 7.2 = sec:words-and-reduction.
 
 \begin{code}
 
