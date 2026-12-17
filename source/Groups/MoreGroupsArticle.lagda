@@ -1466,9 +1466,8 @@ Section 9. More algebraic structures in the next universe
 
 Labels: Section 9 = sec:free-structures.
 
-The paper says that it has not formalized what it describes in this
-section. The section has no numbered items and makes no claim in the
-sense above.
+This section is not formalized in TypeTopology. It has no numbered
+items and makes no claim in the sense above.
 
 Section 10. Discussion
 
