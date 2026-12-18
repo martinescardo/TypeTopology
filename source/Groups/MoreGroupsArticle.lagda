@@ -518,6 +518,24 @@ Remark-4-14 = propositional-resizing-gives-that-sets-are-locally-small
 Remark-4-14' : EM (𝓤 ⁺) → propositional-resizing (𝓤 ⁺) 𝓤
 Remark-4-14' = EM-gives-PR
 
+\end{code}
+
+The paper writes Set 𝓤 for the type of sets in 𝓤, and TypeTopology
+writes hSet 𝓤, because Set is Agda's own name for its universes. The
+letter h follows Voevodsky's term h-set, for homotopy set, and his
+type hSet in his Foundations library, now part of UniMath [1, 2].
+
+[1] V. Voevodsky. An experimental library of formalized mathematics
+    based on the univalent foundations. Mathematical Structures in
+    Computer Science 25(5):1278-1294, 2015. The sections on the
+    files uu0.v and hSet.v.
+    https://doi.org/10.1017/S0960129514000577
+
+[2] UniMath, file UniMath/Foundations/Sets.v.
+    https://github.com/UniMath/UniMath/blob/master/UniMath/Foundations/Sets.v
+
+\begin{code}
+
 -- prop:lift-hset-no-section
 Proposition-4-15 : ¬ has-section (Lift-hSet {𝓤} (𝓤 ⁺))
 Proposition-4-15 = Lift-hSet-doesnt-have-section
