@@ -371,6 +371,137 @@ there are automorphisms of hSet 𝓤 that are not hSet embeddings. We
 don't know whether such a rogue equivalence hSet 𝓤 ≃ hSet 𝓤⁺ exists,
 but this shouldn't be the case, of course.
 
+Added by Martin Escardo 26th December 2026. The above open problem is
+now solved. There is no equivalence hSet 𝓤 ≃ hSet 𝓤⁺, because the type
+of sets in any universe is large, like the type of ordinals. We apply
+this to the universe 𝓤⁺, in which the type hSet 𝓤 lives.
+
+To see that the type of sets in 𝓤 is large, assume that it is small.
+
+ 1. A proposition in 𝓤 is a set in 𝓤 that has at most one element,
+    and so the type Ω 𝓤 of propositions in 𝓤 is small.
+
+ 2. An ordinal in 𝓤 is a set X in 𝓤 equipped with a function
+    X → X → Ω 𝓤 subject to conditions that live in 𝓤, and so the
+    type of ordinals in 𝓤 is small.
+
+But we have already seen that the type of ordinals is large.
+
+Both steps use the following fact, with P X the property that X is a
+set. Let P be a property of types in 𝓤 such that the type of types with
+property P is small. If S is a kind of structure that only types with
+property P can have, with a small type of structures on each type, then
+the type of types equipped with S-structure is small.
+
+\begin{code}
+
+open import UF.Sets-Properties
+open import UF.SmallnessProperties
+open import UF.Subsingletons-FunExt
+open import UF.Subsingletons-Properties
+open import UF.SubtypeClassifier
+
+structured-types-are-small
+ : (P : 𝓤 ̇ → 𝓥 ̇ )
+ → ((X : 𝓤 ̇ ) → is-prop (P X))
+ → (Σ X ꞉ 𝓤 ̇ , P X) is 𝓤 small
+ → (S : 𝓤 ̇ → 𝓦 ̇ )
+ → ((X : 𝓤 ̇ ) → S X → P X)
+ → ((X : 𝓤 ̇ ) → S X is 𝓤 small)
+ → (Σ X ꞉ 𝓤 ̇ , S X) is 𝓤 small
+structured-types-are-small {𝓤} P P-is-prop ΣP-is-small S σ S-is-small =
+ smallness-closed-under-≃ I II
+ where
+  I : (Σ (X , _) ꞉ Σ P , S X) is 𝓤 small
+  I = Σ-is-small ΣP-is-small (λ (X , _) → S-is-small X)
+
+  II : (Σ (X , _) ꞉ Σ P , S X) ≃ (Σ X ꞉ 𝓤 ̇ , S X)
+  II = qinveq f (g , gf , λ _ → refl)
+   where
+    f : (Σ (X , _) ꞉ Σ P , S X) → (Σ X ꞉ 𝓤 ̇ , S X)
+    f ((X , _) , s) = X , s
+
+    g : (Σ X ꞉ 𝓤 ̇ , S X) → (Σ (X , _) ꞉ Σ P , S X)
+    g (X , s) = (X , σ X s) , s
+
+    gf : g ∘ f ∼ id
+    gf ((X , p) , s) = ap (λ - → (X , -) , s) (P-is-prop X (σ X s) p)
+
+\end{code}
+
+We first apply this to the type of propositions, and then to the type
+of ordinals.
+
+\begin{code}
+
+Ω-is-small-if-hSet-is-small : is-small (hSet 𝓤) → is-small (Ω 𝓤)
+Ω-is-small-if-hSet-is-small hSet-is-small =
+ structured-types-are-small
+  is-set
+  (λ X → being-set-is-prop fe')
+  hSet-is-small
+  is-prop
+  (λ X → props-are-sets)
+  (λ X → native-size (is-prop X))
+
+OrdinalStructure-is-small-if-Ω-is-small
+ : is-small (Ω 𝓤)
+ → (X : 𝓤 ̇ ) → is-small (OrdinalStructure X)
+OrdinalStructure-is-small-if-Ω-is-small {𝓤} Ω-is-small X =
+ smallness-closed-under-≃ I II
+ where
+  is-well-order-Ω : (X → X → Ω 𝓤) → 𝓤 ̇
+  is-well-order-Ω R = is-well-order (λ x y → R x y holds)
+
+  I : is-small (Σ R ꞉ (X → X → Ω 𝓤) , is-well-order-Ω R)
+  I = Σ-is-small
+       (Π-is-small fe (native-size X)
+         (λ _ → Π-is-small fe (native-size X)
+                 (λ _ → Ω-is-small)))
+       (λ R → native-size (is-well-order-Ω R))
+
+  II : (Σ R ꞉ (X → X → Ω 𝓤) , is-well-order-Ω R) ≃ OrdinalStructure X
+  II = qinveq f (g , gf , λ _ → refl)
+   where
+    f : (Σ R ꞉ (X → X → Ω 𝓤) , is-well-order-Ω R) → OrdinalStructure X
+    f (R , w) = (λ x y → R x y holds) , w
+
+    g : OrdinalStructure X → (Σ R ꞉ (X → X → Ω 𝓤) , is-well-order-Ω R)
+    g (_<_ , w) = (λ x y → (x < y) , prop-valuedness _<_ w x y) , w
+
+    gf : g ∘ f ∼ id
+    gf (R , w) = to-subtype-＝
+                  (λ R → being-well-order-is-prop (λ x y → R x y holds) fe)
+                  (dfunext fe' (λ x →
+                   dfunext fe' (λ y →
+                    to-subtype-＝ (λ _ → being-prop-is-prop fe') refl)))
+
+the-type-of-sets-is-large : is-large (hSet 𝓤)
+the-type-of-sets-is-large {𝓤} hSet-is-small = the-type-of-ordinals-is-large I
+ where
+  I : is-small (Ordinal 𝓤)
+  I = structured-types-are-small
+       is-set
+       (λ X → being-set-is-prop fe')
+       hSet-is-small
+       OrdinalStructure
+       (λ X (_<_ , w) → well-ordered-types-are-sets _<_ fe w)
+       (OrdinalStructure-is-small-if-Ω-is-small
+         (Ω-is-small-if-hSet-is-small hSet-is-small))
+
+\end{code}
+
+The solution of the open problem follows directly.
+
+\begin{code}
+
+hSet-is-not-equivalent-to-hSet⁺ : ¬ (hSet 𝓤 ≃ hSet (𝓤 ⁺))
+hSet-is-not-equivalent-to-hSet⁺ {𝓤} e = the-type-of-sets-is-large (hSet 𝓤 , e)
+
+\end{code}
+
+End of addition.
+
 Similarly, the above also doesn't show that ¬ (𝓤 ≃ 𝓤⁺), but we know
 that this is the case by a different argument, which generalizes
 Thierry Coquand's "paradox of trees", developed in the module
