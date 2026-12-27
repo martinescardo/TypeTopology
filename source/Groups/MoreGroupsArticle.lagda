@@ -543,22 +543,41 @@ Proposition-4-15 = Lift-hSet-doesnt-have-section
 Proposition-4-15' : ¬ is-equiv (Lift-hSet {𝓤} (𝓤 ⁺))
 Proposition-4-15' = Lift-hSet-is-not-equiv
 
+-- thm:sets-no-copy
+Theorem-4-16 : ¬ (hSet 𝓤 is 𝓤 small)
+Theorem-4-16 = the-type-of-sets-is-large
+
+Theorem-4-16' : ¬ (hSet 𝓤 ≃ hSet (𝓤 ⁺))
+Theorem-4-16' = hSet-is-not-equivalent-to-hSet⁺
+
+-- prop:powerset-resizing
+Proposition-4-17 : is-set (𝓤 ̇ → Ω 𝓤)
+Proposition-4-17 = the-powerset-of-the-universe-is-a-set
+
+Proposition-4-17' : propositional-resizing (𝓤 ⁺) 𝓤
+                  → ¬ ((𝓤 ̇ → Ω 𝓤) is 𝓤 small)
+Proposition-4-17' = the-powerset-of-the-universe-is-large pt
+
+Proposition-4-17'' : EM (𝓤 ⁺)
+                   → ¬ ((𝓤 ̇ → Ω 𝓤) is 𝓤 small)
+Proposition-4-17'' = EM-gives-that-the-powerset-of-the-universe-is-large pt
+
 -- prop:iterative-sets
-Proposition-4-16 : (𝓤 : Universe) → is-set (Iterative.Sets.𝕍 ua 𝓤)
-Proposition-4-16 = Iterative.Sets.𝕍-is-set' ua
+Proposition-4-18 : (𝓤 : Universe) → is-set (Iterative.Sets.𝕍 ua 𝓤)
+Proposition-4-18 = Iterative.Sets.𝕍-is-set' ua
 
-Proposition-4-16' : (𝓤 : Universe)
+Proposition-4-18' : (𝓤 : Universe)
                   → is-locally-small (Iterative.Sets.𝕍 ua 𝓤)
-Proposition-4-16' = Iterative.Sets.𝕍-is-locally-small ua
+Proposition-4-18' = Iterative.Sets.𝕍-is-locally-small ua
 
-Proposition-4-16'' : (𝓤 : Universe) → ¬ (Iterative.Sets.𝕍 ua 𝓤 is 𝓤 small)
-Proposition-4-16'' = Iterative.Sets-Addendum.𝕍-is-large ua
+Proposition-4-18'' : (𝓤 : Universe) → ¬ (Iterative.Sets.𝕍 ua 𝓤 is 𝓤 small)
+Proposition-4-18'' = Iterative.Sets-Addendum.𝕍-is-large ua
 
 \end{code}
 
 The set truncation of the universe is taken with respect to an assumed
 existence of general truncations, which is an explicit argument of the
-entries of Proposition 4.17, and so is replacement in the last of
+entries of Proposition 4.19, and so is replacement in the last of
 them. The paper states replacement for images, which is Replacement of
 UF.Replacement, and the entry takes it in the form for surjections,
 which is Replacement'' of UF.Size-TruncatedConnected. The two forms
@@ -569,44 +588,42 @@ explicit argument as well, because with the function extensionality
 that univalence gives these entries do not typecheck in reasonable
 time.
 
-Labels: Proposition 4.17 = prop:set-truncation-of-universe.
+Labels: Proposition 4.19 = prop:set-truncation-of-universe.
 
 \begin{code}
 
 -- prop:set-truncation-of-universe
-Proposition-4-17
+Proposition-4-19
  : (fe₀ : Fun-Ext)
    (te : general-truncations-exist fe₀)
  → is-set (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0)
-Proposition-4-17 fe₀ te = general-truncations-exist.0-trunc-is-set te
+Proposition-4-19 fe₀ te = general-truncations-exist.0-trunc-is-set te
 
-Proposition-4-17'
+Proposition-4-19'
  : (fe₀ : Fun-Ext)
    (te : general-truncations-exist fe₀)
  → is-locally-small (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0)
-Proposition-4-17' {𝓤} fe₀ te =
+Proposition-4-19' {𝓤} fe₀ te =
  UF.Size-TruncatedConnected.set-truncation-of-universe-is-locally-small
   fe₀ te 𝓤 ua
 
-Proposition-4-17''
+Proposition-4-19''
  : (fe₀ : Fun-Ext)
    (te : general-truncations-exist fe₀)
  → ({𝓥 𝓦 : Universe}
        → UF.Size-TruncatedConnected.Replacement'' fe₀ te 𝓤 {𝓥} {𝓦})
  → ¬ (general-truncations-exist.∥_∥[_] te (𝓤 ̇ ) 0 is 𝓤 small)
-Proposition-4-17'' {𝓤} fe₀ te rep =
+Proposition-4-19'' {𝓤} fe₀ te rep =
  UF.Size-TruncatedConnected.set-truncation-of-universe-is-large
   fe₀ te 𝓤 ua rep
 
 \end{code}
 
-The claim hset-equivalence-open of the paper is that excluded middle
-gives an automorphism of the type of sets in a universe that swaps the
-empty set and the one-point set and fixes every other set, and that we
-do not know whether the type of sets in a universe is equivalent to
-the type of sets in the next one. The second half is about what we do
-not know, and the first is not in TypeTopology, which is why the
-paper's pointers name nothing for it and there is no entry here.
+The claim hset-automorphism of the paper is that excluded middle gives
+an automorphism of the type of sets in a universe that swaps the empty
+set and the one-point set and fixes every other set. It is not in
+TypeTopology, which is why the paper's pointers name nothing for it and
+there is no entry here.
 
 Section 5. More pointed types, magmas and monoids in the next universe
 
@@ -1484,46 +1501,50 @@ Section 9. More algebraic structures in the next universe
 
 Labels: Section 9 = sec:free-structures.
 
-This section is not formalized in TypeTopology. It has no numbered
-items and makes no claim in the sense above.
+This section is not formalized in TypeTopology, and so there is no entry
+for its only numbered item, Theorem 9.1, which is proved in the paper.
+
+Labels: Theorem 9.1 = thm:more-structures.
 
 Section 10. Discussion
 
 Labels: Section 10 = sec:discussion.
 
-The four numbered items of this section are questions, and we record
-each of them as the type that it asks to be inhabited.
+Section 10.4 of the paper, on the main theorem without univalence, is
+not formalized in TypeTopology, and so there is no entry for its two
+numbered items, Proposition 10.1 and Theorem 10.2, which are proved in
+the paper.
 
-Labels: Question 10.1 = q:hset, Question 10.2 = q:without-univalence,
-Question 10.3 = q:decidable-equality, Question 10.4 = q:powerset.
+Labels: Section 10.4 = sec:without-univalence,
+Proposition 10.1 = prop:quotient-of-ordinals,
+Theorem 10.2 = thm:more-groups-without-univalence.
+
+The other numbered items are three questions, which we record as the
+types that they ask to be inhabited.
 
 \begin{code}
 
--- q:hset
-Question-10-1 : (𝓤 : Universe) → 𝓤 ⁺⁺ ̇
-Question-10-1 𝓤 = hSet 𝓤 ≃ hSet (𝓤 ⁺)
-
 -- q:without-univalence
-Question-10-2 : (𝓤 : Universe) → 𝓤 ⁺⁺ ̇
-Question-10-2 𝓤 = Σ X ꞉ 𝓤 ⁺ ̇ , is-set X × ¬ (X is 𝓤 small)
+Question-10-3 : (𝓤 : Universe) → 𝓤 ⁺⁺ ̇
+Question-10-3 𝓤 = Σ X ꞉ 𝓤 ⁺ ̇ , is-set X × ¬ (X is 𝓤 small)
 
 \end{code}
 
-Question 10.2 asks for an element of this type constructed without
-univalence.
+Question 10.3 asks for an element of this type constructed without any
+axioms.
 
-Labels: Question 10.2 = q:without-univalence.
+Labels: Question 10.3 = q:without-univalence.
 
 \begin{code}
 
 -- q:decidable-equality
-Question-10-3 : (𝓤 : Universe) → 𝓤 ⁺⁺ ̇
-Question-10-3 𝓤 = Σ X ꞉ 𝓤 ⁺ ̇ , is-set X
+Question-10-4 : (𝓤 : Universe) → 𝓤 ⁺⁺ ̇
+Question-10-4 𝓤 = Σ X ꞉ 𝓤 ⁺ ̇ , is-set X
                                 × ((x y : X) → is-decidable (x ＝ y))
                                 × ¬ (X is 𝓤 small)
 
 -- q:powerset
-Question-10-4 : (𝓤 : Universe) → 𝓤 ⁺ ̇
-Question-10-4 𝓤 = (𝓤 ̇ → Ω 𝓤) is 𝓤 small
+Question-10-5 : (𝓤 : Universe) → 𝓤 ⁺ ̇
+Question-10-5 𝓤 = (𝓤 ̇ → Ω 𝓤) is 𝓤 small
 
 \end{code}
