@@ -10,13 +10,20 @@ the embedding
 
     𝓤 → 𝓤⁺.
 
-of a universe 𝓤 into its successor 𝓤⁺ is not equivalence.
+of a universe 𝓤 into its successor 𝓤⁺ is not an equivalence.
 
 Similarly, the embedding hSet 𝓤 → hSet 𝓤⁺ of the type of sets of 𝓤
-into that of 𝓤⁺ in not an equivalence either.  We also establish this
+into that of 𝓤⁺ is not an equivalence either.  We also establish this
 for the types of magmas, monoids and groups, where the case of groups
-requires considerable more work (invoked here but performed in the
+requires considerably more work (invoked here but performed in the
 modules Groups.Free and Groups.Large).
+
+Added 26th December 2026. Moreover, there is no equivalence between
+hSet 𝓤 and hSet 𝓤⁺ at all, because the type of sets in a universe is
+large, like the type of ordinals. Assuming propositional resizing, the
+type 𝓤 → Ω 𝓤 is also large.
+
+End of addition.
 
 We work with ordinals as defined in the HoTT book for that purpose.
 https://homotopytypetheory.org/book/
@@ -791,5 +798,189 @@ equivalence:
 
       i : G ≅ F
       i = transport (G ≅_) p j
+
+\end{code}
+
+Added by Martin Escardo 26th December 2026. The type 𝓤 → Ω 𝓤 of
+predicates on the universe lives in 𝓤⁺ and is a set, unlike the
+universe itself. We show that it is large, assuming propositional
+resizing, as a further corollary of the fact that the type of ordinals
+is large. We leave as an open question whether this can be shown
+without resizing.
+
+The idea of the proof is as follows. Assume that 𝓤 → Ω 𝓤 is small.
+
+ 1. The type Ω 𝓤 is small, because it embeds into 𝓤 → Ω 𝓤 as the
+    constant predicates. Hence, as we have seen above, the type of
+    ordinal structures on any given type in 𝓤 is small.
+
+ 2. An ordinal α in 𝓤 has a cardinality, namely the predicate that
+    holds for the types equivalent to the underlying type of α, in an
+    unspecified way. The ordinals with the same cardinality as a type X
+    form a small type, because each of them is determined by the
+    ordinal structures on X that are isomorphic to it.
+
+ 3. So the cardinality map, from the type of ordinals to 𝓤 → Ω 𝓤, has
+    small fibers. Because its codomain is small, so is its domain.
+
+But we know that the type of ordinals is large.
+
+\begin{code}
+
+open import UF.Base
+open import UF.ClassicalLogic
+open import UF.Embeddings
+open import UF.SubtypeClassifier-Properties
+
+\end{code}
+
+We first record that it is a set, which doesn't need resizing.
+
+\begin{code}
+
+the-powerset-of-the-universe-is-a-set : is-set (𝓤 ̇ → Ω 𝓤)
+the-powerset-of-the-universe-is-a-set = Π-is-set fe' (λ _ → Ω-is-set fe' pe)
+
+module _ (pt : propositional-truncations-exist) where
+
+ open PropositionalTruncation pt
+
+\end{code}
+
+We use resizing in the form of the following two facts.
+
+\begin{code}
+
+ types-embedded-in-small-types-are-small
+  : propositional-resizing (𝓤 ⁺) 𝓤
+  → {X Y : 𝓤 ⁺ ̇ } (f : X → Y)
+  → is-embedding f
+  → is-small Y
+  → is-small X
+ types-embedded-in-small-types-are-small ρ f e =
+  size-contravariance f (λ y → ρ (fiber f y) (e y))
+
+ types-that-are-small-if-inhabited-are-small
+  : propositional-resizing (𝓤 ⁺) 𝓤
+  → (X : 𝓤 ⁺ ̇ )
+  → (X → is-small X)
+  → is-small X
+ types-that-are-small-if-inhabited-are-small {𝓤} ρ X σ =
+  smallness-closed-under-≃ I II
+  where
+   I : is-small (∥ X ∥ × X)
+   I = Σ-is-small
+        (ρ ∥ X ∥ ∥∥-is-prop)
+        (∥∥-rec (being-small-is-prop ua X 𝓤) σ)
+
+   II : ∥ X ∥ × X ≃ X
+   II = qinveq pr₂
+         ((λ x → ∣ x ∣ , x) ,
+          (λ (s , x) → to-×-＝ (∥∥-is-prop ∣ x ∣ s) refl) ,
+          (λ _ → refl))
+
+\end{code}
+
+We now prove the claim, following the above steps.
+
+\begin{code}
+
+ module _ {𝓤 : Universe}
+          (ρ : propositional-resizing (𝓤 ⁺) 𝓤)
+          (𝓟-is-small : is-small (𝓤 ̇ → Ω 𝓤))
+        where
+
+  private
+   Ω-is-small : is-small (Ω 𝓤)
+   Ω-is-small = types-embedded-in-small-types-are-small ρ
+                 (λ p X → p)
+                 (lc-maps-into-sets-are-embeddings _
+                   (λ e → happly e 𝟙)
+                   the-powerset-of-the-universe-is-a-set)
+                 𝓟-is-small
+
+   structures-are-small : (X : 𝓤 ̇ ) → is-small (OrdinalStructure X)
+   structures-are-small = OrdinalStructure-is-small-if-Ω-is-small Ω-is-small
+
+   cardinality : 𝓤 ̇ → (𝓤 ̇ → Ω 𝓤)
+   cardinality X Y = ∥ X ≃ Y ∥ , ∥∥-is-prop
+
+   card : Ordinal 𝓤 → (𝓤 ̇ → Ω 𝓤)
+   card α = cardinality ⟨ α ⟩
+
+   module _ (X : 𝓤 ̇ ) where
+
+    copies : fiber card (cardinality X) → (OrdinalStructure X → Ω 𝓤)
+    copies (α , _) s = ((X , s) ≃ₒ α) , ≃ₒ-is-prop-valued fe' (X , s) α
+
+    copies-lc : left-cancellable copies
+    copies-lc {α , c} {β , d} e =
+     to-subtype-＝ (λ _ → the-powerset-of-the-universe-is-a-set) III
+     where
+      I : ∥ ⟨ α ⟩ ≃ X ∥
+      I = transport _holds (happly (c ⁻¹) X) ∣ ≃-refl X ∣
+
+      II : ⟨ α ⟩ ≃ X → α ＝ β
+      II 𝕗 = II₀ α
+              (eqtoid (ua 𝓤) ⟨ α ⟩ X 𝕗)
+              (λ s → transport _holds (happly e s))
+       where
+        II₀ : (α : Ordinal 𝓤)
+            → ⟨ α ⟩ ＝ X
+            → ((s : OrdinalStructure X) → (X , s) ≃ₒ α → (X , s) ≃ₒ β)
+            → α ＝ β
+        II₀ α@(_ , s) refl ϕ = eqtoidₒ (ua 𝓤) fe' α β (ϕ s (≃ₒ-refl α))
+
+      III : α ＝ β
+      III = ∥∥-rec (the-type-of-ordinals-is-a-set (ua 𝓤) fe') II I
+
+    copies-is-embedding : is-embedding copies
+    copies-is-embedding = lc-maps-into-sets-are-embeddings
+                           copies
+                           (λ {a} {b} → copies-lc {a} {b})
+                           (Π-is-set fe' (λ _ → Ω-is-set fe' pe))
+
+    target-is-small : is-small (OrdinalStructure X → Ω 𝓤)
+    target-is-small = Π-is-small fe (structures-are-small X) (λ _ → Ω-is-small)
+
+    fiber-is-small : is-small (fiber card (cardinality X))
+    fiber-is-small = types-embedded-in-small-types-are-small ρ
+                      copies
+                      copies-is-embedding
+                      target-is-small
+
+   card-is-small-map : (A : 𝓤 ̇ → Ω 𝓤) → is-small (fiber card A)
+   card-is-small-map A = types-that-are-small-if-inhabited-are-small ρ
+                          (fiber card A)
+                          (λ (α , p) → transport
+                                        (λ - → is-small (fiber card -))
+                                        p
+                                        (fiber-is-small ⟨ α ⟩))
+
+  the-type-of-ordinals-is-small-if-the-powerset-of-the-universe-is
+   : is-small (Ordinal 𝓤)
+  the-type-of-ordinals-is-small-if-the-powerset-of-the-universe-is
+   = size-contravariance card card-is-small-map 𝓟-is-small
+
+ the-powerset-of-the-universe-is-large
+  : propositional-resizing (𝓤 ⁺) 𝓤
+  → is-large (𝓤 ̇ → Ω 𝓤)
+ the-powerset-of-the-universe-is-large ρ 𝓟-is-small =
+  the-type-of-ordinals-is-large
+   (the-type-of-ordinals-is-small-if-the-powerset-of-the-universe-is
+     ρ 𝓟-is-small)
+
+\end{code}
+
+Excluded middle gives propositional resizing, and so we also have the
+following.
+
+\begin{code}
+
+ EM-gives-that-the-powerset-of-the-universe-is-large
+  : EM (𝓤 ⁺)
+  → is-large (𝓤 ̇ → Ω 𝓤)
+ EM-gives-that-the-powerset-of-the-universe-is-large em =
+  the-powerset-of-the-universe-is-large (EM-gives-PR em)
 
 \end{code}
