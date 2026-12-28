@@ -417,13 +417,18 @@ LPO-gives-ι-is-equiv lpo (L b) = ∑↑-is-equiv
 \end{code}
 
 Discreteness of the compact interpretation sits between LPO and WLPO.
-Whether the gap between LPO-gives-Κ-discrete and Κ-discrete-gives-WLPO
-can be closed is open, and it is the same question as the one left
-open at the end of the module Ordinals.InductiveRecursiveCodesInterpretations.
 
-In the other direction there is no gap. Compactness of the discrete
-interpretation is exactly LPO, and the code ⌜ω+𝟙⌝ alone witnesses this
-in one direction.
+Added by Martin Escardo, 28th December 2026.
+
+The converse of Κ-discrete-gives-WLPO also holds, which strengthens
+LPO-gives-Κ-discrete, so that the discreteness of the compact
+interpretation for every code is exactly WLPO. This is proved in the
+module Ordinals.DiscretenessOfCompactInterpretations.
+
+End of addition.
+
+Compactness of the discrete interpretation is exactly LPO, and the
+code ⌜ω+𝟙⌝ alone witnesses this in one direction.
 
 \begin{code}
 

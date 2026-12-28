@@ -780,10 +780,15 @@ LPO-gives-Κ-discrete lpo ν = ι-is-equiv-gives-Κ-discrete ν
 
 \end{code}
 
-We close with some open questions.
+Added by Martin Escardo, 28th December 2026.
 
-TODO. Can we close the gap between the last two facts? The difficulty
-that arises here is similar to the following.
+The converse of Κ-discrete-gives-WLPO also holds, which strengthens
+LPO-gives-Κ-discrete, so that the discreteness of Κ ν for every code ν
+is exactly WLPO. This is proved in the module
+Ordinals.DiscretenessOfCompactInterpretations. The following is a
+similar situation for a single proposition.
+
+End of addition.
 
 Let P be a proposition and assume function extensionality.
 
@@ -800,6 +805,8 @@ reverse, while the reversal of (0) is that weak excluded middle implies
 excluded middle, which may be regarded as a taboo. All of this,
 including the notion of thin inhabitedness, is discussed in the file
 Taboos.P2.
+
+We close with some open questions.
 
 QUESTION. Do we have (ν : E) → [ Δ ν ] ⊴ [ Κ ν ]? Notice that we do
 have (ω +ₒ 𝟙ₒ) ⊴ ℕ∞ₒ, proved in Ordinals.ConvergentSequence. This is

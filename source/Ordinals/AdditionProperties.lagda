@@ -1242,3 +1242,35 @@ Some special cases of addition by ω.
            f-equiv f-preserves-order f-reflects-order
 
 \end{code}
+
+Added by Martin Escardo, 28th December 2026.
+
+If it is decidable whether a point of an ordinal has a predecessor,
+then the same holds for the successor of the ordinal, provided the
+ordinal has a point, which is then a predecessor of the added point.
+
+\begin{code}
+
+open import NotionsOfDecidability.Complemented
+open import NotionsOfDecidability.Decidable
+
+successor-preserves-complementedness-of-having-predecessor
+ : (α : Ordinal 𝓤)
+ → ⟨ α ⟩
+ → is-complemented (has-predecessor α)
+ → is-complemented (has-predecessor (α +ₒ 𝟙ₒ))
+successor-preserves-complementedness-of-having-predecessor
+ α x₀ d (inr ⋆) = inl (inl x₀ , ⋆)
+successor-preserves-complementedness-of-having-predecessor
+ α x₀ d (inl x) = map-decidable I II (d x)
+ where
+  I : has-predecessor α x → has-predecessor (α +ₒ 𝟙ₒ) (inl x)
+  I (x' , l) = inl x' , l
+
+  II : has-predecessor (α +ₒ 𝟙ₒ) (inl x) → has-predecessor α x
+  II (inl x' , l) = x' , l
+  II (inr ⋆  , l) = 𝟘-elim l
+
+\end{code}
+
+End of addition.

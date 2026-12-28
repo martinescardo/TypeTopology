@@ -1401,3 +1401,19 @@ TODO. Is the compactness assumption needed? Are there better assumptions?
  Σ-weakly-isolated-left' (λ x → Σ-Compact-types-are-Π-Compact (Y x) (κ x))
 
 \end{code}
+
+Added by Martin Escardo, 28th December 2026.
+
+\begin{code}
+
+decidable-propositions-are-Π-Compact : (P : 𝓤 ̇ )
+                                     → is-prop P
+                                     → is-decidable P
+                                     → is-Π-Compact P {𝓥}
+decidable-propositions-are-Π-Compact P i d =
+ Σ-Compact-types-are-Π-Compact P
+  (compact-types-are-Compact (decidable-propositions-are-compact P i d))
+
+\end{code}
+
+End of addition.

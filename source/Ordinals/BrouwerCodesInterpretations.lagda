@@ -463,8 +463,8 @@ This completes the promised comparisons.
 
 Added 7th September 2026.
 
-TODO. We know from Ordinals.FailureOfTotalSeparatedness and
-Ordinals.FailureOfTrichotomy that
+TODO (done below). We know from Ordinals.FailureOfTotalSeparatedness
+and Ordinals.FailureOfTrichotomy that
 
  1. ((b : B) → ⟦ b ⟧₀ ⊴ [ ⟦ b ⟧₃ ]) → LPO
 
@@ -479,6 +479,17 @@ implies some constructive taboo, and that the statement
  4. (b : B) → [ ⟦ b ⟧₃ ] ⊴ [ ⟦ b ⟧₁ ]
 
 just holds constructively.
+
+End of addition.
+
+Added by Martin Escardo, 28th December 2026.
+
+We complete the above TODO, confirming 3 and refuting 4. We show
+in Ordinals.FailureOfComparisons that
+
+ 3. ((b : B) → ⟦ b ⟧₀ ⊴ ⟦ b ⟧₂) → LPO
+
+ 4. ((b : B) → [ ⟦ b ⟧₃ ] ⊴ [ ⟦ b ⟧₁ ]) → LPO
 
 End of addition.
 

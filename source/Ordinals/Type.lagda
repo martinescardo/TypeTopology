@@ -170,10 +170,30 @@ minimal-is-least α x minimal y u l = 𝟘-elim (minimal u l)
 least-is-minimal : (α : Ordinal 𝓤) → (x : ⟨ α ⟩) → is-least α x → is-minimal α x
 least-is-minimal α x least y l = Irreflexivity α y (least y y l)
 
+\end{code}
+
+Added by Martin Escardo, 28th December 2026.
+
+By a predecessor of a point we mean any point below it. A point is
+minimal precisely when it has no predecessor.
+
+\begin{code}
+
+has-predecessor : (α : Ordinal 𝓤) → ⟨ α ⟩ → 𝓤 ̇
+has-predecessor α y = Σ x ꞉ ⟨ α ⟩ , x ≺⟨ α ⟩ y
+
+\end{code}
+
+End of addition.
+
+\begin{code}
+
 is-largest : (α : Ordinal 𝓤) → ⟨ α ⟩ → 𝓤 ̇
 is-largest α x = (y : ⟨ α ⟩) → y ≼⟨ α ⟩ x
 
-being-largest-is-prop : Fun-Ext → (α : Ordinal 𝓤) (x : ⟨ α ⟩) → is-prop (is-largest α x)
+being-largest-is-prop : Fun-Ext
+                      → (α : Ordinal 𝓤) (x : ⟨ α ⟩)
+                      → is-prop (is-largest α x)
 being-largest-is-prop fe α x = Π₃-is-prop fe (λ y u _ → Prop-valuedness α u x)
 
 at-most-one-largest : (α : Ordinal 𝓤) (x y : ⟨ α ⟩)

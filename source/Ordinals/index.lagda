@@ -71,6 +71,17 @@ import Ordinals.WellOrderingTaboo             -- by [4]
 
 \end{code}
 
+Added by Martin Escardo, 28th December 2026.
+
+\begin{code}
+
+import Ordinals.DiscretenessOfCompactInterpretations
+import Ordinals.FailureOfComparisons
+
+\end{code}
+
+End of addition.
+
 [1] Bezem, Coquand, Dybjer and Escardo.
 [2] de Jong, Kraus, Nordvall Forsberg, and Xu.
 [3] Tom de Jong

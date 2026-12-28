@@ -227,3 +227,39 @@ WLPO-variation₂-gives-traditional-WLPO wlpovar α = κ (wlpovar α)
     I h (n , e) = zero-is-not-one (e ⁻¹ ∙ h n)
 
 \end{code}
+
+Added by Martin Escardo, 28th December 2026.
+
+WLPO gives the Π-compactness of ℕ, in the version is-Π-Compact of the
+module TypeTopology.CompactTypes, which considers complemented families
+of types rather than 𝟚-valued functions.
+
+\begin{code}
+
+open import NotionsOfDecidability.Complemented
+open import TypeTopology.CompactTypes
+
+WLPO-gives-Π-Compact-ℕ : funext 𝓤₀ 𝓤₀ → WLPO → is-Π-Compact ℕ {𝓤}
+WLPO-gives-Π-Compact-ℕ fe wlpo A A-is-complemented = I
+ where
+  χ : Σ p ꞉ (ℕ → 𝟚) , ((n : ℕ) → (p n ＝ ₀ → ¬ A n) × (p n ＝ ₁ → A n))
+  χ = co-characteristic-function A-is-complemented
+
+  p : ℕ → 𝟚
+  p = pr₁ χ
+
+  p₀ : (n : ℕ) → p n ＝ ₀ → ¬ A n
+  p₀ n = pr₁ (pr₂ χ n)
+
+  p₁ : (n : ℕ) → p n ＝ ₁ → A n
+  p₁ n = pr₂ (pr₂ χ n)
+
+  I : is-decidable (Π A)
+  I = map-decidable
+       (λ a n → p₁ n (a n))
+       (λ f n → different-from-₀-equal-₁ (λ (z : p n ＝ ₀) → p₀ n z (f n)))
+       (WLPO-gives-WLPO-traditional fe wlpo p)
+
+\end{code}
+
+End of addition.

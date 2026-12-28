@@ -50,3 +50,13 @@ import TypeTopology.UniformSearch                    -- by Ayberk Tosun
 import TypeTopology.WeaklyCompactTypes
 
 \end{code}
+
+Added by Martin Escardo, 28th December 2026.
+
+\begin{code}
+
+import TypeTopology.ExtensionDiscrete
+
+\end{code}
+
+End of addition.

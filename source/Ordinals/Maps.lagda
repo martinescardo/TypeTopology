@@ -430,6 +430,39 @@ simulations-preserve-least α β x y f (i , _) =
 
 \end{code}
 
+Added by Martin Escardo, 28th December 2026.
+
+Simulations preserve and reflect the existence of predecessors, and so
+they reflect its decidability.
+
+\begin{code}
+
+open import NotionsOfDecidability.Complemented
+open import NotionsOfDecidability.Decidable
+
+simulations-reflect-complementedness-of-having-predecessor
+ : (α : Ordinal 𝓤) (β : Ordinal 𝓥)
+   (f : ⟨ α ⟩ → ⟨ β ⟩)
+ → is-simulation α β f
+ → is-complemented (has-predecessor β)
+ → is-complemented (has-predecessor α)
+simulations-reflect-complementedness-of-having-predecessor
+ α β f (f-is-initial-segment , f-is-order-preserving) d x
+ = map-decidable I II (d (f x))
+ where
+  I : has-predecessor β (f x) → has-predecessor α x
+  I (y , l) = I₀ (f-is-initial-segment x y l)
+   where
+    I₀ : (Σ x' ꞉ ⟨ α ⟩ , (x' ≺⟨ α ⟩ x) × (f x' ＝ y)) → has-predecessor α x
+    I₀ (x' , m , _) = x' , m
+
+  II : has-predecessor α x → has-predecessor β (f x)
+  II (x' , m) = f x' , f-is-order-preserving x' x m
+
+\end{code}
+
+End of addition.
+
 Added in March 2022 by Tom de Jong:
 
 Notice that we defined "is-initial-segment" using Σ (rather than ∃).
