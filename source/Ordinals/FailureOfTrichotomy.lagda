@@ -1,5 +1,5 @@
 Martin Escardo, 14th June 2026,
-with additions of 7th September and 10th November 2026.
+with additions of 7th September, 10th November and 28th December 2026.
 
 This is a companion to Ordinals.BrouwerCodesInterpretations.
 
@@ -22,7 +22,8 @@ such that if the standard interpretation of the code is trichotomous
 then the finiteness of u is decidable, which amounts to LPO.
 
 The same codes show that if the resulting ordinals are discrete, then
-WLPO holds.
+WLPO holds. With other codes, we get the stronger conclusion that LPO
+holds.
 
 \begin{code}
 
@@ -51,6 +52,7 @@ private
 open import CoNaturals.Type
 open import MLTT.Spartan
 open import MLTT.Two-Properties
+open import Naturals.Addition renaming (_+_ to _∔_)
 open import Notation.CanonicalMap
 open import Ordinals.AdditionProperties ua
 open import Ordinals.Arithmetic fe
@@ -76,7 +78,9 @@ The standard interpretation of Brouwer ordinal codes is called ⟦_⟧₀.
 
 \begin{code}
 
-open import Ordinals.BrouwerCodesInterpretations ua pt sr using (⟦_⟧₀ ; ⟦_⟧₃)
+open import Ordinals.BrouwerCodesInterpretations ua pt sr
+                                      using (⟦_⟧₀ ; ⟦_⟧₃ ; finite-code ;
+                                             ω-is-a-standard-interpretation)
 
 \end{code}
 
@@ -322,5 +326,155 @@ discreteness-of-the-standard-interpretation-gives-WLPO δ u
 \end{code}
 
 The argument gives WLPO, since the second case refutes u ＝ ∞ and
-gives no bound for u. Whether the discreteness of the standard
-interpretation gives LPO is an open question.
+gives no bound for u.
+
+Added by Martin Escardo, 28th December 2026.
+
+With different codes, the discreteness of the standard interpretation
+gives LPO, strengthening the above result. The idea is to replace the
+ordinals 𝟙ₒ and 𝟚ₒ by ω and the finite ordinals. The ordinal ω is the
+supremum of the interpretations of the finite codes.
+
+From a conatural u, we construct a sequence k of codes, whose i-th
+term is the finite code of i if ι u i ＝ ₀, and Z if ι u i ＝ ₁. The
+supremum γ of their interpretations is ω if and only if u is
+finite. We then construct a single code such that both ω and γ are
+initial segments of its interpretation, so that the discreteness of
+the interpretation decides whether u is finite.
+
+\begin{code}
+
+finite-codes-increasing : (m n : ℕ)
+                        → ⟦ finite-code m ⟧₀ ⊴ ⟦ finite-code (m ∔ n) ⟧₀
+finite-codes-increasing m 0        = ⊴-refl ⟦ finite-code m ⟧₀
+finite-codes-increasing m (succ n) =
+ ⊴-trans
+  ⟦ finite-code m ⟧₀
+  ⟦ finite-code (m ∔ n) ⟧₀
+  ⟦ finite-code (succ (m ∔ n)) ⟧₀
+  (finite-codes-increasing m n)
+  (⊲-gives-⊴
+    ⟦ finite-code (m ∔ n) ⟧₀
+    ⟦ finite-code (succ (m ∔ n)) ⟧₀
+    (successor-increasing ⟦ finite-code (m ∔ n) ⟧₀))
+
+digits-from-n-on : (m n : ℕ) → ι (ι n) (m ∔ n) ＝ ₀
+digits-from-n-on m 0        = refl
+digits-from-n-on m (succ n) = digits-from-n-on m n
+
+stronger-discreteness-lemma
+ : (u : ℕ∞)
+ → Σ b ꞉ B , (is-discrete ⟨ ⟦ b ⟧₀ ⟩ → is-decidable (is-finite u))
+stronger-discreteness-lemma u = L l , (λ d → I (d z₀ z₁))
+ where
+  finite-code-or-Z : 𝟚 → ℕ → B
+  finite-code-or-Z ₀ i = finite-code i
+  finite-code-or-Z ₁ i = Z
+
+  k : ℕ → B
+  k i = finite-code-or-Z (ι u i) i
+
+  γ : Ordinal 𝓤₀
+  γ = ⟦ L k ⟧₀
+
+  γ-is-ω-gives-finite : ω ＝ γ → is-finite u
+  γ-is-ω-gives-finite e =
+   ∥∥-rec
+    (being-finite-is-prop fe' u)
+    II
+    (sup-is-upper-bound-jointly-surjective (λ i → ⟦ k i ⟧₀) y)
+   where
+    y : ⟨ γ ⟩
+    y = transport ⟨_⟩ e 0
+
+    II : (Σ i ꞉ ℕ , Σ z ꞉ ⟨ ⟦ k i ⟧₀ ⟩ , _) → is-finite u
+    II (i , z , _) = 𝟚-equality-cases II₀ II₁
+     where
+      II₀ : ι u i ＝ ₀ → is-finite u
+      II₀ = bounded-is-finite fe' i u
+
+      II₁ : ι u i ＝ ₁ → is-finite u
+      II₁ p = 𝟘-elim (transport (λ - → ⟨ ⟦ finite-code-or-Z - i ⟧₀ ⟩) p z)
+
+  finite-gives-γ-is-ω : is-finite u → ω ＝ γ
+  finite-gives-γ-is-ω (n , q) =
+   ω                  ＝⟨ ω-is-a-standard-interpretation ⁻¹ ⟩
+   ⟦ L finite-code ⟧₀ ＝⟨ ⊴-antisym ⟦ L finite-code ⟧₀ γ III IV ⟩
+   γ                  ∎
+   where
+    II : (m : ℕ) → k (m ∔ n) ＝ finite-code (m ∔ n)
+    II m = ap (λ - → finite-code-or-Z - (m ∔ n))
+              (transport (λ - → ι - (m ∔ n) ＝ ₀) q (digits-from-n-on m n))
+
+    III : ⟦ L finite-code ⟧₀ ⊴ γ
+    III = sup-is-lower-bound-of-upper-bounds _ γ
+           (λ m → ⊴-trans ⟦ finite-code m ⟧₀ ⟦ finite-code (m ∔ n) ⟧₀ γ
+                   (finite-codes-increasing m n)
+                   (transport (λ - → ⟦ - ⟧₀ ⊴ γ) (II m)
+                     (sup-is-upper-bound (λ i → ⟦ k i ⟧₀) (m ∔ n))))
+
+    IV : γ ⊴ ⟦ L finite-code ⟧₀
+    IV = sup-is-lower-bound-of-upper-bounds _ ⟦ L finite-code ⟧₀
+          (λ i → IV₀ i (ι u i))
+     where
+      IV₀ : (i : ℕ) (b : 𝟚)
+          → ⟦ finite-code-or-Z b i ⟧₀ ⊴ ⟦ L finite-code ⟧₀
+      IV₀ i ₀ = sup-is-upper-bound (λ i → ⟦ finite-code i ⟧₀) i
+      IV₀ i ₁ = 𝟘ₒ-least-⊴ ⟦ L finite-code ⟧₀
+
+  l : ℕ → B
+  l 0               = S (L finite-code)
+  l 1               = S (L k)
+  l (succ (succ _)) = Z
+
+  δ : Ordinal 𝓤₀
+  δ = ⟦ L l ⟧₀
+
+  ω-is-an-initial-segment-of-δ : ω ⊲ δ
+  ω-is-an-initial-segment-of-δ =
+   transport (_⊲ δ)
+    ω-is-a-standard-interpretation
+    (⊲-⊴-gives-⊲ ⟦ L finite-code ⟧₀ ⟦ l 0 ⟧₀ δ
+      (successor-increasing ⟦ L finite-code ⟧₀)
+      (sup-is-upper-bound (λ i → ⟦ l i ⟧₀) 0))
+
+  γ-is-an-initial-segment-of-δ : γ ⊲ δ
+  γ-is-an-initial-segment-of-δ =
+   ⊲-⊴-gives-⊲ γ ⟦ l 1 ⟧₀ δ
+    (successor-increasing γ)
+    (sup-is-upper-bound (λ i → ⟦ l i ⟧₀) 1)
+
+  z₀ z₁ : ⟨ δ ⟩
+  z₀ = ⊲-witness ω-is-an-initial-segment-of-δ
+  z₁ = ⊲-witness γ-is-an-initial-segment-of-δ
+
+  e₀ : ω ＝ δ ↓ z₀
+  e₀ = ⊲-witness-property ω-is-an-initial-segment-of-δ
+
+  e₁ : γ ＝ δ ↓ z₁
+  e₁ = ⊲-witness-property γ-is-an-initial-segment-of-δ
+
+  I : is-decidable (z₀ ＝ z₁) → is-decidable (is-finite u)
+  I (inl p) = inl (γ-is-ω-gives-finite
+                    (ω      ＝⟨ e₀ ⟩
+                     δ ↓ z₀ ＝⟨ ap (δ ↓_) p ⟩
+                     δ ↓ z₁ ＝⟨ e₁ ⁻¹ ⟩
+                     γ      ∎))
+  I (inr ν) = inr (λ φ → ν (↓-lc δ z₀ z₁
+                             (δ ↓ z₀ ＝⟨ e₀ ⁻¹ ⟩
+                              ω      ＝⟨ finite-gives-γ-is-ω φ ⟩
+                              γ      ＝⟨ e₁ ⟩
+                              δ ↓ z₁ ∎)))
+
+discreteness-of-the-standard-interpretation-gives-LPO
+ : ((b : B) → is-discrete ⟨ ⟦ b ⟧₀ ⟩) → LPO
+discreteness-of-the-standard-interpretation-gives-LPO d = LPO'-gives-LPO I
+ where
+  I : (u : ℕ∞) → is-decidable (is-finite u)
+  I u = II (stronger-discreteness-lemma u)
+   where
+    II : (Σ b ꞉ B , (is-discrete ⟨ ⟦ b ⟧₀ ⟩ → is-decidable (is-finite u)))
+       → is-decidable (is-finite u)
+    II (b , f) = f (d b)
+
+\end{code}
