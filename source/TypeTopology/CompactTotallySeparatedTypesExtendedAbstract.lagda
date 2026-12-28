@@ -218,6 +218,8 @@ open import TypeTopology.SigmaTotallySeparated
 
 import Ordinals.BrouwerCodesDiscreteAndCompactInterpretations
 import Ordinals.BrouwerCodesIntoInductiveRecursiveCodes
+import Ordinals.DiscretenessOfCompactInterpretations
+import Ordinals.FailureOfComparisons
 import Ordinals.FailureOfTotalSeparatedness
 import Ordinals.FailureOfTrichotomy
 import Ordinals.InductiveRecursiveCodesInterpretations
@@ -227,6 +229,8 @@ module BDC = Ordinals.BrouwerCodesDiscreteAndCompactInterpretations fe
 module IRC = Ordinals.InductiveRecursiveCodesInterpretations fe
 module OLP = Ordinals.LimitPoints fe
 module BtoE = Ordinals.BrouwerCodesIntoInductiveRecursiveCodes fe
+module DCI = Ordinals.DiscretenessOfCompactInterpretations fe
+module FC  = Ordinals.FailureOfComparisons ua pt sr
 module FTS = Ordinals.FailureOfTotalSeparatedness ua pt sr
 module FTr = Ordinals.FailureOfTrichotomy ua pt sr
 
@@ -1455,9 +1459,9 @@ Proposition-6-3-1 = ⟦_⟧₀-compact-gives-LPO
 Proposition-6-3-2 : ((b : B) → is-trichotomous ⟦ b ⟧-sup) → LPO
 Proposition-6-3-2 = FTr.trichotomy-of-the-standard-interpretation-gives-LPO
 
--- prop:std-interp-failures (3), item:std-discrete-wlpo
-Proposition-6-3-3 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-sup ⟩) → WLPO
-Proposition-6-3-3 = FTr.discreteness-of-the-standard-interpretation-gives-WLPO
+-- prop:std-interp-failures (3), item:std-discrete-lpo
+Proposition-6-3-3 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-sup ⟩) → LPO
+Proposition-6-3-3 = FTr.discreteness-of-the-standard-interpretation-gives-LPO
 
 -- def:non-standard-interpretations
 Definition-6-4-Σ : B → Ordinal₃ 𝓤₀
@@ -1524,8 +1528,14 @@ Theorem-6-7-₃₁ : EM 𝓤₀ → (b : B) → [ ⟦ b ⟧-Σ ] ⊴ [ ⟦ b ⟧
 Theorem-6-7-₃₁ = comparison₃₁
 
 -- prop:comparisons-taboos (1), item:comparison03-gives-lpo
-Proposition-6-8-1 : ((b : B) → ⟦ b ⟧-sup ⊴ [ ⟦ b ⟧-Σ ]) → LPO
-Proposition-6-8-1 = FTr.comparison₀₃-gives-LPO
+Proposition-6-8-1-₀₃ : ((b : B) → ⟦ b ⟧-sup ⊴ [ ⟦ b ⟧-Σ ]) → LPO
+Proposition-6-8-1-₀₃ = FTr.comparison₀₃-gives-LPO
+
+Proposition-6-8-1-₀₂ : ((b : B) → ⟦ b ⟧-sup ⊴ ⟦ b ⟧-sup¹) → LPO
+Proposition-6-8-1-₀₂ = FC.comparison₀₂-gives-LPO
+
+Proposition-6-8-1-₃₁ : ((b : B) → [ ⟦ b ⟧-Σ ] ⊴ [ ⟦ b ⟧-Σ¹ ]) → LPO
+Proposition-6-8-1-₃₁ = FC.comparison₃₁-gives-LPO
 
 -- prop:comparisons-taboos (2), item:comparison21-gives-notnot-wlpo
 Proposition-6-8-2 : ((b : B) → ⟦ b ⟧-sup¹ ⊴ [ ⟦ b ⟧-Σ¹ ]) → ¬¬ WLPO
@@ -1551,8 +1561,8 @@ Proposition-6-11-1 : ((b : B) → is-compact ⟨ ⟦ b ⟧-Σ₁ ⟩) ↔ LPO
 Proposition-6-11-1 = BDC.Δ-compact-iff-LPO
 
 -- prop:delta-kappa-fail (2), item:kappa-discrete-wlpo
-Proposition-6-11-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-Σ' ⟩) → WLPO
-Proposition-6-11-2 = BDC.Κ-discrete-gives-WLPO
+Proposition-6-11-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-Σ' ⟩) ↔ WLPO
+Proposition-6-11-2 = DCI.brouwer-codes.Κ-discrete-iff-WLPO
 
 -- def:iota
 Definition-6-12 : {b : B} → ⟨ ⟦ b ⟧-Σ₁ ⟩ → ⟨ ⟦ b ⟧-Σ' ⟩
@@ -1752,13 +1762,9 @@ Corollary-7-6 = IRC.K-has-least-roots-of-complemented-subsets
 Proposition-7-7-1 : ((ν : IRC.E) → is-equiv (IRC.ι ν)) ↔ LPO
 Proposition-7-7-1 = IRC.ι-is-equiv-iff-LPO
 
--- prop:E-iota-equiv-discrete (2), item:E-kappa-discrete-lpo
-Proposition-7-7-2 : LPO → (ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩
-Proposition-7-7-2 = IRC.LPO-gives-Κ-discrete
-
--- prop:E-iota-equiv-discrete (3), item:E-kappa-discrete-wlpo
-Proposition-7-7-3 : ((ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩) → WLPO
-Proposition-7-7-3 = IRC.Κ-discrete-gives-WLPO
+-- prop:E-iota-equiv-discrete (2), item:E-kappa-discrete-wlpo
+Proposition-7-7-2 : ((ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩) ↔ WLPO
+Proposition-7-7-2 = DCI.inductive-recursive-codes.Κ-discrete-iff-WLPO
 
 -- prop:E-delta-least-lpo
 Proposition-7-8 : propext 𝓤₀
