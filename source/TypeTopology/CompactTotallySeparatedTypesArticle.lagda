@@ -5,7 +5,7 @@ This is an Agda companion for the preprint
    Compact totally separated types
    -------------------------------
 
-   https://arxiv.org/abs/2609.10447v4, 12th November 2026
+   https://arxiv.org/abs/2609.10447v5, 28th December 2026
 
    Martín Hötzel Escardó
    https://www.cs.bham.ac.uk/~mhe/
@@ -14,7 +14,7 @@ This is an Agda companion for the preprint
    https://github.com/martinescardo/TypeTopology/blob/master/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
 
    Readers of earlier arXiv versions of the paper should use the Agda
-   companions [1], [2] and [3] below instead.
+   companions [1], [2], [3] and [4] below instead.
 
 This file follows the definitions, lemmas, propositions, theorems,
 examples and remarks of the paper above, in the same order and with
@@ -50,6 +50,10 @@ given here to find out exactly what assumptions each result uses.
 [3] https://arxiv.org/abs/2609.10447v3, 28th September 2026
 
     https://github.com/martinescardo/TypeTopology/blob/9efc8c7a826aba91d5c143edb9b9d3219f133f4e/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
+
+[4] https://arxiv.org/abs/2609.10447v4, 12th November 2026
+
+    https://github.com/martinescardo/TypeTopology/blob/2e458aaae223dabfb58d9b9d1dff4be3cf74ea1a/source/TypeTopology/CompactTotallySeparatedTypesArticle.lagda
 
 Cite as
 
@@ -176,6 +180,7 @@ open import TypeTopology.CantorSearch
       using (Cantor-uniformly-searchable ; having-root-is-decidable)
 open import TypeTopology.DisconnectedTypes
 open import TypeTopology.ExtendedSumCompact fe
+open import TypeTopology.ExtensionDiscrete
 open import TypeTopology.ExtensionTotallySeparated
 open import TypeTopology.GenericConvergentSequenceCompactness fe₀
 open import TypeTopology.ConvergentSequenceHasInf fe₀ using (ℕ∞-has-inf)
@@ -236,6 +241,8 @@ open import TypeTopology.SigmaTotallySeparated
 
 import Ordinals.BrouwerCodesDiscreteAndCompactInterpretations
 import Ordinals.BrouwerCodesIntoInductiveRecursiveCodes
+import Ordinals.DiscretenessOfCompactInterpretations
+import Ordinals.FailureOfComparisons
 import Ordinals.FailureOfTotalSeparatedness
 import Ordinals.FailureOfTrichotomy
 import Ordinals.InductiveRecursiveCodesInterpretations
@@ -243,8 +250,10 @@ import Ordinals.LimitPoints
 
 module BDC = Ordinals.BrouwerCodesDiscreteAndCompactInterpretations fe
 module IRC = Ordinals.InductiveRecursiveCodesInterpretations fe
+module DCI = Ordinals.DiscretenessOfCompactInterpretations fe
 module OLP = Ordinals.LimitPoints fe
 module BtoE = Ordinals.BrouwerCodesIntoInductiveRecursiveCodes fe
+module FC  = Ordinals.FailureOfComparisons ua pt sr
 module FTS = Ordinals.FailureOfTotalSeparatedness ua pt sr
 module FTr = Ordinals.FailureOfTrichotomy ua pt sr
 
@@ -624,7 +633,7 @@ Lemma-2-29-4 = Σ-retract
 
 \end{code}
 
-Section 3. Discreteness and total separatedness
+Section 3. Totally separated types
 
 Labels: Section 3 = sec:discrete-tot-sep.
 
@@ -1013,7 +1022,7 @@ Theorem-3-15-3' = ηᵀ-identifies-related-points
 
 \end{code}
 
-Section 4. Compactness
+Section 4. Compact types
 
 Labels: Section 4 = sec:compact-types-theory.
 
@@ -1543,11 +1552,19 @@ Theorem-4-33 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } {Y : X → 𝓦 ̇ } (j : X → K)
              → is-compact∙ (Σ (Y / j))
 Theorem-4-33 = extended-sum-compact∙
 
--- lem:extension-tot-sep
-Lemma-4-35 : {X : 𝓤 ̇ } {A : 𝓥 ̇ } (j : X → A) (Y : X → 𝓦 ̇ )
-                 → ((x : X) → is-totally-separated (Y x))
-                 → (a : A) → is-totally-separated ((Y / j) a)
-Lemma-4-35 = /-is-totally-separated fe
+-- lem:extension-tot-sep (1), item:ext-tot-sep
+Lemma-4-35-1 : {X : 𝓤 ̇ } {A : 𝓥 ̇ } (j : X → A) (Y : X → 𝓦 ̇ )
+             → ((x : X) → is-totally-separated (Y x))
+             → (a : A) → is-totally-separated ((Y / j) a)
+Lemma-4-35-1 = /-is-totally-separated fe
+
+-- lem:extension-tot-sep (2), item:ext-discrete
+Lemma-4-35-2 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } (j : X → K) (Y : X → 𝓦 ̇ )
+             → is-Π-Compact X {𝓥 ⊔ 𝓦}
+             → is-discrete K
+             → ((x : X) → is-discrete (Y x))
+             → (k : K) → is-discrete ((Y / j) k)
+Lemma-4-35-2 = /-is-discrete fe
 
 -- lem:extension-retract (1), item:ext-retract-fiber
 Lemma-4-36-1 : {X : 𝓤 ̇ } {K : 𝓥 ̇ } (Y Z : X → 𝓦 ̇ ) (j : X → K)
@@ -1588,7 +1605,7 @@ Example-4-39' = 𝔹-is-totally-separated
 
 \end{code}
 
-Section 5. Ordinals and their arithmetic
+Section 5. Equipping compact types with well-orders
 
 Labels: Section 5 = sec:ordinals-prelim.
 
@@ -2133,7 +2150,7 @@ Definition-5-30 α = sup (α ↗ embedding-ℕ-to-ℕ∞ fe₀)
 
 \end{code}
 
-Section 6. Ordinal codes
+Section 6. Compact totally separated ordinals from Brouwer codes
 
 Labels: Section 6 = sec:brouwer-standard.
 
@@ -2198,17 +2215,20 @@ Proposition-6-3 = ⟦_⟧₀-compact-gives-LPO
 
 -- prop:failure-trichotomy (1), item:std-trichotomous-lpo
 Proposition-6-4-1 : ((b : B) → is-trichotomous ⟦ b ⟧-sup) → LPO
-Proposition-6-4-1 = FTr.trichotomy-of-the-standard-interpretation-gives-LPO
+Proposition-6-4-1 τ = FTr.discreteness-of-the-standard-interpretation-gives-LPO
+                       (λ b → trichotomous-gives-discrete
+                               (underlying-order ⟦ b ⟧-sup)
+                               (Well-foundedness ⟦ b ⟧-sup)
+                               (τ b))
 
--- prop:failure-trichotomy (2), item:std-discrete-wlpo
-Proposition-6-4-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-sup ⟩) → WLPO
-Proposition-6-4-2 = FTr.discreteness-of-the-standard-interpretation-gives-WLPO
+-- prop:failure-trichotomy (2), item:std-discrete-lpo
+Proposition-6-4-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-sup ⟩) → LPO
+Proposition-6-4-2 = FTr.discreteness-of-the-standard-interpretation-gives-LPO
 
 \end{code}
 
-The sharpened statement of Remark 6.5 is the following, in which the
-code depends on the conatural number by a fixed recipe and trichotomy
-is assumed of that code.
+The sharpened statement of Remark 6.5 is the following, which assigns a
+Brouwer code to each conatural number.
 
 Labels: Remark 6.5 = rem:trichotomy-hypothesis-use.
 
@@ -2216,9 +2236,8 @@ Labels: Remark 6.5 = rem:trichotomy-hypothesis-use.
 
 -- rem:trichotomy-hypothesis-use
 Remark-6-5 : (u : ℕ∞)
-           → is-trichotomous ⟦ FTr.brouwer-code u ⟧-sup
-           → is-decidable (is-finite u)
-Remark-6-5 = FTr.main-lemma
+           → Σ b ꞉ B , (is-discrete ⟨ ⟦ b ⟧-sup ⟩ → is-decidable (is-finite u))
+Remark-6-5 = FTr.stronger-discreteness-lemma
 
 -- def:non-standard-interpretations
 Definition-6-6-Σ : B → Ordinal₃ 𝓤₀
@@ -2379,15 +2398,13 @@ Proposition-6-17-1 = FTr.comparison₀₃-gives-LPO
 Proposition-6-17-2 : ((b : B) → ⟦ b ⟧-sup¹ ⊴ [ ⟦ b ⟧-Σ¹ ]) → ¬¬ WLPO
 Proposition-6-17-2 = FTS.comparison₂₁-gives-¬¬WLPO
 
-\end{code}
+-- prop:remaining-comparisons-taboos (1), item:comparison02-gives-lpo
+Proposition-6-18-1 : ((b : B) → ⟦ b ⟧-sup ⊴ ⟦ b ⟧-sup¹) → LPO
+Proposition-6-18-1 = FC.comparison₀₂-gives-LPO
 
-Question 6.18, which is not formalizable, asks whether the remaining
-two comparisons, comparison₀₂ and comparison₃₁ holding for every code,
-imply a constructive taboo.
-
-Labels: Question 6.18 = q:comparisons-taboos.
-
-\begin{code}
+-- prop:remaining-comparisons-taboos (2), item:comparison31-gives-lpo
+Proposition-6-18-2 : ((b : B) → [ ⟦ b ⟧-Σ ] ⊴ [ ⟦ b ⟧-Σ¹ ]) → LPO
+Proposition-6-18-2 = FC.comparison₃₁-gives-LPO
 
 -- def:delta-kappa
 Definition-6-19 : B → Ordᵀ
@@ -2409,8 +2426,8 @@ Proposition-6-21-1 : ((b : B) → is-compact ⟨ ⟦ b ⟧-Σ₁ ⟩) ↔ LPO
 Proposition-6-21-1 = BDC.Δ-compact-iff-LPO
 
 -- prop:delta-kappa-fail (2), item:kappa-discrete-wlpo
-Proposition-6-21-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-Σ' ⟩) → WLPO
-Proposition-6-21-2 = BDC.Κ-discrete-gives-WLPO
+Proposition-6-21-2 : ((b : B) → is-discrete ⟨ ⟦ b ⟧-Σ' ⟩) ↔ WLPO
+Proposition-6-21-2 = DCI.brouwer-codes.Κ-discrete-iff-WLPO
 
 -- def:iota
 Definition-6-22 : {b : B} → ⟨ ⟦ b ⟧-Σ₁ ⟩ → ⟨ ⟦ b ⟧-Σ' ⟩
@@ -2579,7 +2596,7 @@ Proposition-6-37-2 = ⟦_⟧₃-least-roots-gives-LPO
 
 \end{code}
 
-Section 7. Codes defined by induction-recursion
+Section 7. An inductive-recursive universe of compact ordinals
 
 Labels: Section 7 = sec:inductive-recursive.
 
@@ -2662,18 +2679,9 @@ Corollary-7-6 = IRC.K-has-least-roots-of-complemented-subsets
 Proposition-7-7-1 : ((ν : IRC.E) → is-equiv (IRC.ι ν)) ↔ LPO
 Proposition-7-7-1 = IRC.ι-is-equiv-iff-LPO
 
--- prop:E-iota-equiv-discrete (2), item:E-kappa-discrete-lpo
-Proposition-7-7-2 : LPO → (ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩
-Proposition-7-7-2 = IRC.LPO-gives-Κ-discrete
-
-Proposition-7-7-2' : (ν : IRC.E)
-                    → is-equiv (IRC.ι ν)
-                    → is-discrete ⟨ IRC.Κ ν ⟩
-Proposition-7-7-2' = IRC.ι-is-equiv-gives-Κ-discrete
-
--- prop:E-iota-equiv-discrete (3), item:E-kappa-discrete-wlpo
-Proposition-7-7-3 : ((ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩) → WLPO
-Proposition-7-7-3 = IRC.Κ-discrete-gives-WLPO
+-- prop:E-iota-equiv-discrete (2), item:E-kappa-discrete-wlpo
+Proposition-7-7-2 : ((ν : IRC.E) → is-discrete ⟨ IRC.Κ ν ⟩) ↔ WLPO
+Proposition-7-7-2 = DCI.inductive-recursive-codes.Κ-discrete-iff-WLPO
 
 -- prop:E-delta-least-lpo
 Proposition-7-8 : propext 𝓤₀
@@ -2774,6 +2782,15 @@ Prose-limit-points-for-brouwer-codes-decidable = BDC.isolatedness-decision'
 -- def:limit-point
 Definition-7-14 : {X : 𝓤 ̇ } → X → 𝓤 ̇
 Definition-7-14 = is-limit-point
+
+-- claim limit-points-and-WLPO
+Prose-limit-points-and-WLPO : {X : 𝓤 ̇ } (x : X) → WLPO → is-limit-point x
+Prose-limit-points-and-WLPO x w _ = w
+
+Prose-limit-points-and-WLPO'
+ : {X : 𝓤 ̇ } (x : X) → ¬ WLPO → is-limit-point x ↔ ¬ is-isolated x
+Prose-limit-points-and-WLPO' x nw = (λ l i → nw (l i)) ,
+                                    (λ ni i → 𝟘-elim (ni i))
 
 -- def:limitfn
 Definition-7-15 : (ν : IRC.E) → ⟨ IRC.Δ ν ⟩ → 𝟚
