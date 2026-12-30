@@ -64,6 +64,13 @@
    shows them all again. */
 .Agda plus-space { display: none }
 
+/* The brackets the source needs around a universe given as an argument,
+   marked up by agda-html.py, so that the code reads retract 𝓤⁺ of 𝓤.
+   Taking this line out shows them all again, and it goes together with
+   the lines for the dots and the successor above, since the brackets are
+   needed when either of those shows. */
+.Agda universe-bracket { display: none }
+
 /* The header of a file and the markers of a later addition, marked up
    by agda-html.py, so that the seams of a file show at a glance. Taking
    this line out puts them back in the ordinary weight. */

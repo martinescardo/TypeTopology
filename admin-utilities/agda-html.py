@@ -66,8 +66,12 @@ so that the page reads (X : 𝓤 ̇) while its text stays as Agda wrote it.
 --no-tighten leaves the space showing, and takes the markup off a page
 that has it. The space between a universe and its successor, as in 𝓤 ⁺,
 is hidden in the same way, so that the page reads 𝓤⁺, except on a line
-that defines a name ending in ⁺, such as 𝓤⁺ = 𝓤 ⁺, and --no-tighten-plus
-leaves it showing.
+that defines a universe of that name, such as 𝓤⁺ = 𝓤 ⁺, and --no-tighten-plus
+leaves it showing. The brackets that the source needs around a universe
+given as an argument, as in retract (𝓤 ⁺ ̇ ) of (𝓤 ̇ ), are hidden as
+well, so that the page reads retract 𝓤⁺ of 𝓤, and --no-hide-brackets
+leaves them showing. All of this applies to the prose and the comments
+as it does to the code.
 
 Because the markup is hidden, a line of prose with a link in it renders
 narrower than it is in the source, by the length of the url and the
@@ -529,12 +533,12 @@ def visible(page):
 
 
 # What the reader sees. The stylesheet hides <md-mark>, <dot-space>,
-# <universe-dot> and <plus-space> with their contents, so those go, and
-# the tags of everything else, and the entities Agda wrote for < > & are
-# read back.
+# <universe-dot>, <plus-space> and <universe-bracket> with their contents,
+# so those go, and the tags of everything else, and the entities Agda
+# wrote for < > & are read back.
 
-HIDDEN = re.compile(r'<(md-mark|dot-space|universe-dot|plus-space)>.*?</\1>',
-                    re.S)
+HIDDEN = re.compile(r'<(md-mark|dot-space|universe-dot|plus-space|'
+                    r'universe-bracket)>.*?</\1>', re.S)
 HIDDEN_MARK = re.compile(r'<md-mark>')
 
 
@@ -752,12 +756,24 @@ def markdown(page, pages):
 # <pre> itself, so none of this reaches inside an element. The dot is
 # found by the module it links to rather than by its offset there, which
 # moves whenever that module is edited.
+#
+# In the prose and the comments nothing has a link of Agda's, and the dot
+# is found as the character that follows a space in the text itself. In
+# code the two are never next to each other in the page, the dot being an
+# element of its own, so the patterns for the prose leave the code alone.
+# A full stop is tightened there as well.
 
 DOT = "\u0307"
 
+# A few files have a non-breaking space before the dot.
+SPACES = "[ \u00a0]+"
+
 DOT_SPACE = re.compile(r'(<a\b[^>]*href="MLTT\.Universes\.html#\d+"'
                        r'[^>]*>_?' + DOT + r'</a>)'
-                       r' (<a\b[^>]*>[)}])')
+                       r'(' + SPACES + r')(<a\b[^>]*>[)}])')
+
+PROSE_DOT_SPACE = re.compile(r'(?<=' + DOT + r')(' + SPACES + r')'
+                             r'(?=[)}]|\.(?!\.))')
 
 DOT_SPACE_TAGS = re.compile(r'</?dot-space>')
 
@@ -768,24 +784,57 @@ DOT_SPACE_TAGS = re.compile(r'</?dot-space>')
 # which the stylesheet hides, so that the page still holds every
 # character Agda wrote. Only a use of the dot is hidden, its body being
 # the dot alone rather than _̇, and the page of MLTT.Universes keeps its
-# dots, that being where the notation is explained.
+# dots, that being where the notation is explained. The one other page
+# that defines a dot of its own, Various.UnivalenceFromScratch, keeps them
+# too, in its prose as in its code.
+#
+# Prose elsewhere keeps the dot where it speaks of the dot, namely when a
+# universe with its dot is all there is between quotes or backticks, as in
+# "𝓤 ̇", and in a paragraph that has the words superscript dot. A dot with
+# no space before it belongs to a name, such as 𝓛̇, and stays.
 
-UNIVERSE_DOT = re.compile(r'(?<=</a>)( +)'
+UNIVERSE_DOT = re.compile(r'(?<=</a>)(' + SPACES + r')'
                           r'(<a\b[^>]*href="MLTT\.Universes\.html#\d+"'
                           r'[^>]*>' + DOT + r'</a>)')
+
+PROSE_DOT = re.compile(SPACES + DOT + r'+')
 
 UNIVERSE_DOT_TAGS = re.compile(r'</?universe-dot>')
 
 NOTATION_PAGE = "MLTT.Universes"
 
+DEFINES_DOT = '<a id="_' + DOT + '"></a>'
 
-def tighten(page):
-    """Hide the space between the universe dot and a closing bracket.
+QUOTED_DOT = re.compile(r'(?:&quot;|["“`])(?:<[^>]*>)*[^\s<>"“”`]+'
+                        + SPACES + DOT +
+                        r'(?:<[^>]*>)*(?:&quot;|["”`])')
+
+DOT_IN_WORDS = re.compile(r'script\s+dot\b')
+
+PARAGRAPH = re.compile(r'(?m)(?:^.*\S.*(?:\n|\Z))+')
+
+
+def about_the_dot(page):
+    "The stretches of a page whose prose speaks of the dot itself."
+    spans = [m.span() for m in QUOTED_DOT.finditer(page)]
+    if DOT_IN_WORDS.search(page):
+        spans += [m.span() for m in PARAGRAPH.finditer(page)
+                  if DOT_IN_WORDS.search(m.group(0))]
+    return spans
+
+
+def tighten(page, prose=True):
+    """Hide the space between the universe dot and a closing bracket, in
+    the code and, unless PROSE is false, in the prose and the comments.
 
     Returns the new page and how many spaces were hidden in it. A space
     already hidden is left alone, so a page can be given again.
     """
-    return DOT_SPACE.subn(r'\1<dot-space> </dot-space>\2', page)
+    page, n = DOT_SPACE.subn(r'\1<dot-space>\2</dot-space>\3', page)
+    k = 0
+    if prose:
+        page, k = PROSE_DOT_SPACE.subn(r'<dot-space>\1</dot-space>', page)
+    return page, n + k
 
 
 def untighten(page):
@@ -794,12 +843,24 @@ def untighten(page):
 
 
 def hide_dots(page):
-    """Hide the universe dots, with the space before each of them.
+    """Hide the universe dots, with the space before each of them, in the
+    code, the prose and the comments.
 
     Returns the new page and how many dots were hidden in it. A dot
     already hidden is left alone, so a page can be given again.
     """
-    return UNIVERSE_DOT.subn(r'<universe-dot>\1\2</universe-dot>', page)
+    page, n = UNIVERSE_DOT.subn(r'<universe-dot>\1\2</universe-dot>', page)
+    kept, hidden = about_the_dot(page), 0
+
+    def dot(m):
+        nonlocal hidden
+        if any(s <= m.start() < e for s, e in kept) or \
+           page.endswith("<universe-dot>", 0, m.start()):
+            return m.group(0)
+        hidden += 1
+        return f"<universe-dot>{m.group(0)}</universe-dot>"
+
+    return PROSE_DOT.sub(dot, page), n + hidden
 
 
 def show_dots(page):
@@ -812,18 +873,22 @@ def show_dots(page):
 # (𝓤 ⊔ 𝓥)⁺ as a paper writes them. It is hidden in the same way as the
 # spaces above, in <plus-space>, which the stylesheet hides. The successor
 # is found as the ⁺ or ⁺⁺ that links to MLTT.Universes, so that a name
-# such as List⁺ is left alone. A line that defines a name ending in ⁺, as
+# such as List⁺ is left alone. A line that defines a universe 𝓤⁺, as
 # 𝓤⁺ = 𝓤 ⁺ does in Iterative.Sets, keeps its spaces, since it would
 # otherwise read 𝓤⁺ = 𝓤⁺, and the page of MLTT.Universes keeps them all,
-# that being where the notation is explained.
+# that being where the notation is explained. In the prose and the
+# comments a universe is recognised as a letter such as 𝓤, perhaps with a
+# subscript or a prime.
 
 PLUS_SPACE = re.compile(r'(?<=</a>) '
                         r'(<a\b[^>]*href="MLTT\.Universes\.html#\d+"'
                         r'[^>]*>⁺⁺?</a>)')
 
+PROSE_PLUS_SPACE = re.compile(r"([𝓐-𝓩](?:[₀-₉′']|&#39;)*) (?=⁺)")
+
 PLUS_SPACE_TAGS = re.compile(r'</?plus-space>')
 
-DEFINES_PLUS = re.compile(r'\s*\S*⁺\s*=(?:\s|$)')
+DEFINES_PLUS = re.compile(r"\s*[𝓐-𝓩][₀-₉′']*⁺\s*=(?:\s|$)")
 
 
 def tighten_plus(page):
@@ -836,14 +901,91 @@ def tighten_plus(page):
     for i, line in enumerate(lines):
         if DEFINES_PLUS.match(html.unescape(TAG.sub("", line))):
             continue
-        lines[i], n = PLUS_SPACE.subn(r'<plus-space> </plus-space>\1', line)
-        hidden += n
+        line, n = PLUS_SPACE.subn(r'<plus-space> </plus-space>\1', line)
+        lines[i], k = PROSE_PLUS_SPACE.subn(r'\1<plus-space> </plus-space>',
+                                            line)
+        hidden += n + k
     return "\n".join(lines), hidden
 
 
 def untighten_plus(page):
     "Show those spaces again, giving back the page they were hidden on."
     return PLUS_SPACE_TAGS.sub("", page)
+
+
+# The brackets around a universe given as an argument, as in funext (𝓤 ⁺) 𝓥
+# and retract (𝓤 ⁺ ̇ ) of (𝓤 ̇ ). The source needs them because ⁺ and the
+# dot are postfix operators, and once the space of the one and the whole of
+# the other are hidden, what is left between the brackets is a single name,
+# 𝓤⁺ or 𝓤, so the page reads funext 𝓤⁺ 𝓥 and retract 𝓤⁺ of 𝓤. They are
+# hidden in <universe-bracket>, which the stylesheet hides. The pattern
+# looks for the markup of the passes above, so that brackets stay wherever
+# a dot or a space still shows between them, and so that (𝓤 ⊔ 𝓥) and
+# (X → 𝓤), which are more than one name, keep theirs. Brackets that touch
+# the name of something else stay as well, since hiding them would run two
+# names together.
+#
+# A bracket that is an element of its own is wrapped from the outside, so
+# that a program reading the page finds the element as Agda wrote it, and
+# one that shares its element with others, as in ((, is wrapped inside it.
+
+LINK_TAGS = r'(?:</?a\b[^>]*>)*'
+
+UNIVERSE_BRACKETS = re.compile(
+    r"\((" + LINK_TAGS + r"\w(?:[\w⁺′']|&#39;)*" + LINK_TAGS +
+    r'(?:<plus-space>[^<]*</plus-space>' + LINK_TAGS + r'⁺+' + LINK_TAGS +
+    r')*'
+    r'(?:<universe-dot>[^<]*(?:<a\b[^>]*>)?' + DOT +
+    r'+(?:</a>)?</universe-dot>(?:<dot-space>[^<]*</dot-space>)?)?' +
+    LINK_TAGS + r')\)')
+
+UNIVERSE_BRACKET_TAGS = re.compile(r'</?universe-bracket>')
+
+
+def before(page, i):
+    "The character of the text of a page that comes before position I."
+    while i > 0 and page[i - 1] == ">":
+        i = page.rindex("<", 0, i)
+    return page[i - 1:i]
+
+
+def after(page, i):
+    "The character of the text of a page that comes at or after position I."
+    while page.startswith("<", i):
+        i = page.index(">", i) + 1
+    return page[i:i + 1]
+
+
+def hide_brackets(page):
+    """Hide the brackets around a universe that is a single name.
+
+    Returns the new page and how many pairs were hidden in it.
+    """
+    inserts, hidden = [], 0
+    for m in UNIVERSE_BRACKETS.finditer(page):
+        if "<plus-space>" not in m.group(1) and \
+           "<universe-dot>" not in m.group(1):
+            continue
+        b, a = before(page, m.start()), after(page, m.end())
+        if not ((b.isspace() or b in "({[⟨∥") and
+                (a.isspace() or a in ")}].,;:⟩∥")):
+            continue
+        for i in (m.start(), m.end() - 1):
+            alone = page[i - 1] == ">" and page.startswith("</a>", i + 1)
+            inserts += [(page.rindex("<", 0, i) if alone else i,
+                         "<universe-bracket>"),
+                        (i + 1 + len("</a>") * alone,
+                         "</universe-bracket>")]
+        hidden += 1
+    # Inserted from the end, so that the positions still hold.
+    for i, tag in reversed(inserts):
+        page = page[:i] + tag + page[i:]
+    return page, hidden
+
+
+def show_brackets(page):
+    "Show them again, giving back the page they were hidden on."
+    return UNIVERSE_BRACKET_TAGS.sub("", page)
 
 
 # The line that says who wrote a file and when, and the markers of a
@@ -1196,20 +1338,21 @@ def unlink_citations(page):
     return unspan(CITATION_LINK.sub(r"\1", page))
 
 
-def rewrite(htmldir, check, md, tight, dots, plus, embolden, authors,
-            cite, names):
+def rewrite(htmldir, check, md, tight, dots, plus, brackets, embolden,
+            authors, cite, names):
     """Rewrite every page in place.
 
     Returns the links in each page, the names that answer to no page, the
     links that rest on a reading rather than on a name that is exact, the
     markdown rendered, how many spaces after the universe dot are
     hidden, how many universe dots are hidden, how many spaces before
-    the successor of a universe are hidden, how many names of authors
-    are linked, how many citations are linked and the ones left
-    unlinked, and how many pages had to be rewritten, which is none of
-    them when the last run did it already. The links counted are the ones this
-    script makes, an <a> with an href and nothing else, which is a shape
-    Agda itself never emits.
+    the successor of a universe are hidden, how many pairs of brackets
+    around a universe are hidden, how many names of authors are linked,
+    how many citations are linked and the ones left unlinked, and how many
+    pages had to be rewritten, which is none of them when the last run did
+    it already. The links counted are the ones this script makes, an <a>
+    with an href and nothing else, which is a shape Agda itself never
+    emits.
     """
     paths = sorted(glob.glob(os.path.join(htmldir, "*.html")))
     pages = {os.path.basename(p)[:-len(".html")] for p in paths}
@@ -1220,14 +1363,16 @@ def rewrite(htmldir, check, md, tight, dots, plus, embolden, authors,
     defined = definitions(htmldir)
     found, unresolved, rewritten = {}, collections.defaultdict(list), 0
     read, rendered, tightened, hidden_dots, plussed = [], [], 0, 0, 0
+    unbracketed = 0
     headers, marked, authored = 0, 0, 0
     cited, uncited = 0, []
     pattern = author_pattern(names)
     for path in paths:
         here = os.path.basename(path)[:-len(".html")]
         original = open(path, encoding="utf-8").read()
-        page = unbold(untighten_plus(show_dots(untighten(
-            unmark(unlink_authors(unlink_citations(original)))))))
+        page = unbold(show_brackets(untighten_plus(show_dots(untighten(
+            unmark(unlink_authors(unlink_citations(original))))))))
+        notation = DEFINES_DOT in page
         own = {name for target, name in OWN_MODULE.findall(page)
                if target in ("", os.path.basename(path))}
         new, links, missing = transform(page, pages, tails, here, own, defined)
@@ -1287,13 +1432,13 @@ def rewrite(htmldir, check, md, tight, dots, plus, embolden, authors,
             # untouched here as well, and taking the markup off gives
             # back the page it was put on.
             shown = new
-            new, hidden = tighten(new)
+            new, hidden = tighten(new, not notation)
             if untighten(new) != shown or visible(new) != visible(shown):
                 raise SystemExit(f"{path}: the spaces after the universe "
                                  f"dot cannot be shown again exactly; "
                                  f"nothing has been written")
             tightened += hidden
-        if dots and here != NOTATION_PAGE:
+        if dots and not notation:
             shown = new
             new, gone = hide_dots(new)
             if show_dots(new) != shown or visible(new) != visible(shown):
@@ -1301,7 +1446,7 @@ def rewrite(htmldir, check, md, tight, dots, plus, embolden, authors,
                                  f"shown again exactly; nothing has been "
                                  f"written")
             hidden_dots += gone
-        if plus and here != NOTATION_PAGE:
+        if plus and not notation:
             shown = new
             new, n = tighten_plus(new)
             if untighten_plus(new) != shown or visible(new) != visible(shown):
@@ -1309,6 +1454,14 @@ def rewrite(htmldir, check, md, tight, dots, plus, embolden, authors,
                                  f"of a universe cannot be shown again "
                                  f"exactly; nothing has been written")
             plussed += n
+        if brackets and not notation:
+            shown = new
+            new, n = hide_brackets(new)
+            if show_brackets(new) != shown or visible(new) != visible(shown):
+                raise SystemExit(f"{path}: the brackets around a universe "
+                                 f"cannot be shown again exactly; nothing "
+                                 f"has been written")
+            unbracketed += n
         if new != original:
             open(path, "w", encoding="utf-8").write(new)
             rewritten += 1
@@ -1325,7 +1478,8 @@ def rewrite(htmldir, check, md, tight, dots, plus, embolden, authors,
                  and (shown.rsplit(".", 1)[0] if anchor
                       else SUFFIX.sub("", shown)) != module]
     return (found, unresolved, read, rendered, tightened, hidden_dots,
-            plussed, cited, uncited, headers, marked, authored, rewritten)
+            plussed, unbracketed, cited, uncited, headers, marked, authored,
+            rewritten)
 
 
 def index_above(here, pages):
@@ -1515,6 +1669,10 @@ def main():
                    help="leave the space between a universe and its "
                         "successor showing, taking the markup off pages "
                         "that have it")
+    p.add_argument("--no-hide-brackets", action="store_true",
+                   help="leave the brackets around a universe given as an "
+                        "argument showing, taking the markup off pages "
+                        "that have it")
     p.add_argument("--no-author-links", action="store_true",
                    help="leave the name of an author in a header or a "
                         "marker as plain text, taking the links off "
@@ -1564,9 +1722,11 @@ def main():
         stylesheet(args.css, out)
 
     (found, unresolved, read, rendered, tightened, hidden_dots, plussed,
-     cited, uncited, headers, marked, linked, rewritten) = rewrite(
+     unbracketed, cited, uncited, headers, marked, linked,
+     rewritten) = rewrite(
         out, args.check, not args.no_markdown, not args.no_tighten,
-        not args.no_hide_dots, not args.no_tighten_plus, not args.no_bold,
+        not args.no_hide_dots, not args.no_tighten_plus,
+        not args.no_hide_brackets, not args.no_bold,
         not args.no_author_links, not args.no_citations, contributors(root))
     links = [href for page in found.values() for href in page]
     pages = len(glob.glob(os.path.join(out, "*.html")))
@@ -1593,6 +1753,9 @@ def main():
     if plussed:
         print(f"{plussed} spaces between a universe and its successor "
               f"hidden by the stylesheet")
+    if unbracketed:
+        print(f"{unbracketed} pairs of brackets around a universe hidden "
+              f"by the stylesheet")
     if cited or uncited:
         print(f"{cited} citations linked to their references, "
               f"{len(uncited)} left unlinked for want of a single entry"
