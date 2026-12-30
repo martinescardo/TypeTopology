@@ -20,6 +20,8 @@ This is an Agda companion for the paper
    There are more groups in the next universe
    ------------------------------------------
 
+   https://arxiv.org/abs/2612.44753v1, 28th December 2026
+
    Marc Bezem, Thierry Coquand, Peter Dybjer and
    Martín Hötzel Escardó
 
