@@ -12,10 +12,9 @@ Their definitions are given below verbally and in Agda.
 
 We work in a spartan univalent type theory with Π, Σ, +, Id, 𝟘, 𝟙, ℕ,
 perhaps W-types, universes, propositional-truncation, propositional
-extensionality and function extensionality. Univalence is not needed,
-and we use it only in the digression on semidecidable propositions
-below. Sometimes we also consider propositional resizing, as an
-explicit assumption each time it is used.
+extensionality and function extensionality. Univalence is not needed.
+Sometimes we also consider propositional resizing, as an explicit
+assumption each time it is used.
 
 The above notions don't seem to be definable in our spartan univalent
 type theory (but they are definable with higher-inductive
@@ -236,7 +235,6 @@ open import UF.Equiv-FunExt
 open import UF.EquivalenceExamples
 open import UF.Powerset
 open import UF.Subsingletons-FunExt
-open import UF.UA-FunExt
 open import UF.Yoneda
 
 open import Dominance.Definition
@@ -281,34 +279,28 @@ The following shows that we need to truncate, because the Cantor type
 semidecidability-data : 𝓤 ̇ → 𝓤 ̇
 semidecidability-data X = Σ α ꞉ (ℕ → 𝟚), X ≃ (∃ n ꞉ ℕ , α n ＝ ₁)
 
-module only-use-of-univalence-in-this-file where
+totality-of-semidecidability-data
+ : (Σ X ꞉ 𝓤₀ ̇ , semidecidability-data X) ≃ (ℕ → 𝟚)
+totality-of-semidecidability-data =
 
- open import UF.Univalence
-
- totality-of-semidecidability-data
-  : is-univalent 𝓤₀
-  → (Σ X ꞉ 𝓤₀ ̇ , semidecidability-data X) ≃ (ℕ → 𝟚)
- totality-of-semidecidability-data ua =
-
-   (Σ X ꞉ 𝓤₀ ̇ , Σ α ꞉ (ℕ → 𝟚), X ≃ (∃ n ꞉ ℕ , α n ＝ ₁)) ≃⟨ i ⟩
-   (Σ α ꞉ (ℕ → 𝟚), Σ X ꞉ 𝓤₀ ̇ , X ≃ (∃ n ꞉ ℕ , α n ＝ ₁)) ≃⟨ ii ⟩
-   (Σ α ꞉ (ℕ → 𝟚), Σ X ꞉ 𝓤₀ ̇ , (∃ n ꞉ ℕ , α n ＝ ₁) ≃ X) ≃⟨ iii ⟩
-   (ℕ → 𝟚) × 𝟙 {𝓤₀}                                      ≃⟨ iv ⟩
-   (ℕ → 𝟚)                                               ■
-  where
-   i   = Σ-flip
-   ii  = Σ-cong (λ α → Σ-cong (λ X → ≃-Sym'' (univalence-gives-funext ua)))
-   iii = Σ-cong (λ α → singleton-≃-𝟙
-                        (univalence-via-singletons→
-                          ua
-                          (∃ n ꞉ ℕ , α n ＝ ₁)))
-   iv  = 𝟙-rneutral
-
-\end{code}
-
-End of module only-use-of-univalence-in-this-file.
-
-\begin{code}
+  (Σ X ꞉ 𝓤₀ ̇ , Σ α ꞉ (ℕ → 𝟚), X ≃ (∃ n ꞉ ℕ , α n ＝ ₁)) ≃⟨ i ⟩
+  (Σ α ꞉ (ℕ → 𝟚), Σ X ꞉ 𝓤₀ ̇ , X ≃ (∃ n ꞉ ℕ , α n ＝ ₁)) ≃⟨ ii ⟩
+  (Σ α ꞉ (ℕ → 𝟚), Σ X ꞉ 𝓤₀ ̇ , (∃ n ꞉ ℕ , α n ＝ ₁) ≃ X) ≃⟨ iii ⟩
+  (Σ α ꞉ (ℕ → 𝟚), Σ X ꞉ 𝓤₀ ̇ , (∃ n ꞉ ℕ , α n ＝ ₁) ＝ X) ≃⟨ iv ⟩
+  (ℕ → 𝟚) × 𝟙 {𝓤₀}                                      ≃⟨ v ⟩
+  (ℕ → 𝟚)                                               ■
+ where
+  i   = Σ-flip
+  ii  = Σ-cong (λ α → Σ-cong (λ X → ≃-Sym'' fe))
+  iii = Σ-cong (λ α → Σ-cong (λ X → ≃-sym
+                                     (prop-univalent-≃' pe fe
+                                       X
+                                       (∃ n ꞉ ℕ , α n ＝ ₁)
+                                       ∃-is-prop)))
+  iv  = Σ-cong (λ α → singleton-≃-𝟙
+                       (singleton-types-are-singletons
+                         (∃ n ꞉ ℕ , α n ＝ ₁)))
+  v   = 𝟙-rneutral
 
 𝓢 : 𝓤₁ ̇
 𝓢 = Σ X ꞉ 𝓤₀ ̇ , is-semidecidable X
@@ -829,7 +821,9 @@ homomorphism, and are all we need for that purpose.
     f⊤ = ⟨ 𝓐 ⟩-antisym (f ⊤) t (β ⊤ t (λ _ → ⟨ 𝓐 ⟩-refl t)) (α ⊤ ⋆)
 
     f⊥ : f ⊥ ＝ ⊥'
-    f⊥ = ⟨ 𝓐 ⟩-antisym (f ⊥) ⊥' (β ⊥ ⊥' unique-from-𝟘) (⟨ 𝓐 ⟩-⊥-is-minimum (f ⊥))
+    f⊥ = ⟨ 𝓐 ⟩-antisym (f ⊥) ⊥'
+          (β ⊥ ⊥' unique-from-𝟘)
+          (⟨ 𝓐 ⟩-⊥-is-minimum (f ⊥))
 
     f-is-monotone : (𝕡 𝕢 : 𝓠) → 𝕡 ≤ 𝕢 → f 𝕡 ≤' f 𝕢
     f-is-monotone 𝕡 𝕢 l = β 𝕡 (f 𝕢) (λ p → α 𝕢 (l p))
@@ -1413,7 +1407,9 @@ one generator ⊤ from the above kind of joins.
 
   ∧-is-lb-right : (a b : A) → a ∧ b ≤ b
   ∧-is-lb-right a b = σ-rec-is-lb-of-ubs 𝓐 a b b
-                       (λ (r : b ＝ ⊤) → transport (a ≤_) (r ⁻¹) (⊤-is-maximum a))
+                       (λ (r : b ＝ ⊤) → transport (a ≤_)
+                                          (r ⁻¹)
+                                          (⊤-is-maximum a))
 
 \end{code}
 
@@ -1525,7 +1521,8 @@ initial σ-frame. The following renaming is annoying.
                                     (λ n → to-≤ (a n) u (φ n))))
 
   A-qua-σ-frame-is-initial : (𝓑 : σ-Frame 𝓥)
-                           → ∃! f ꞉ (A → ⟨ 𝓑 ⟩), is-σ-frame-hom A-qua-σ-frame 𝓑 f
+                           → ∃! f ꞉ (A → ⟨ 𝓑 ⟩)
+                                  , is-σ-frame-hom A-qua-σ-frame 𝓑 f
   A-qua-σ-frame-is-initial {𝓥} 𝓑 = γ
    where
     B = ⟨ 𝓑 ⟩
@@ -1594,9 +1591,16 @@ initial σ-frame. The following renaming is annoying.
              III = λ (c : ℕ → ⟨ 𝓐 ⟩)
                      (p : (n : ℕ) → _ ＝ meet' 𝓑 (f a) (f (c n)))
                         → ap ⋁⟨ 𝓑 ⟩' (dfunext fe p)
-             IV  = λ (c : ℕ → ⟨ 𝓐 ⟩) → (⟨ 𝓑 ⟩-distributivity (f a) (λ n → f (c n)))⁻¹
+             IV  = λ (c : ℕ → ⟨ 𝓐 ⟩) → (⟨ 𝓑 ⟩-distributivity
+                                          (f a)
+                                          (λ n → f (c n)))⁻¹
              V   = λ (c : ℕ → ⟨ 𝓐 ⟩) → ap (f a ∧'_)
-                                         ((σ-suplat-hom-⋁ 𝓐 𝓑-qua-σ-suplat f f-is-hom c)⁻¹)
+                                         ((σ-suplat-hom-⋁
+                                            𝓐
+                                            𝓑-qua-σ-suplat
+                                            f
+                                            f-is-hom
+                                            c)⁻¹)
 
     f-is-hom' : is-σ-frame-hom A-qua-σ-frame 𝓑 f
     f-is-hom' = σ-rec-⊤ 𝓑-qua-σ-suplat ⊤' ,
@@ -1792,7 +1796,11 @@ function):
                     ⊤'  ∎)
 
   τ-charac' : (a : A) → τ a holds ＝ (a ＝ ⊤)
-  τ-charac' a = pe (holds-is-prop (τ a)) ⟨ 𝓐 ⟩-is-set (τ-charac→ a) (τ-charac← a)
+  τ-charac' a = pe
+                 (holds-is-prop (τ a))
+                 ⟨ 𝓐 ⟩-is-set
+                 (τ-charac→ a)
+                 (τ-charac← a)
 
   τ-charac : (a : A) → τ a ＝ ((a ＝ ⊤) , ⟨ 𝓐 ⟩-is-set)
   τ-charac a = to-subtype-＝ (λ a → being-prop-is-prop fe) (τ-charac' a)
@@ -2370,7 +2378,8 @@ quasidecidability:
    → ((P : ℕ → 𝓣 ̇ ) → ((n : ℕ) → F (P n)) → F (∃ n ꞉ ℕ , P n))
    → (P : 𝓣 ̇ ) → is-quasidecidable₀ P → F P
   quasidecidable₀-induction F i F₀ F₁ Fω P q
-   = quasidecidable-induction F i F₀ F₁ Fω P (⌜ quasidecidability-resizing P ⌝⁻¹ q)
+   = quasidecidable-induction F i F₀ F₁ Fω P
+      (⌜ quasidecidability-resizing P ⌝⁻¹ q)
 
 \end{code}
 
