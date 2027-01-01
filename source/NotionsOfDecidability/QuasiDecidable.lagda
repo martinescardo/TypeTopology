@@ -934,7 +934,7 @@ closure condition:
  quasidecidable-closed-under-ω-joins : (P : ℕ → 𝓣 ̇ )
                                      → ((n : ℕ) → is-quasidecidable (P n))
                                      → is-quasidecidable (∃ n ꞉ ℕ , P n)
- quasidecidable-closed-under-ω-joins P φ = to-⋂ QD-closed-types (∃ P) vi
+ quasidecidable-closed-under-ω-joins P φ = iv
   where
    i : (n : ℕ) → P n ∈ ⋂ QD-closed-types
    i = φ
@@ -947,9 +947,6 @@ closure condition:
 
    iv : ∃ P ∈ ⋂ QD-closed-types
    iv = to-⋂ QD-closed-types (∃ P) iii
-
-   vi : (A : 𝓣 ̇ → Ω 𝓚) → A ∈ QD-closed-types → ∃ P ∈ A
-   vi = from-⋂ QD-closed-types (∃ P) iv
 
 \end{code}
 
