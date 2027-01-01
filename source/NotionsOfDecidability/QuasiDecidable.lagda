@@ -12,11 +12,10 @@ Their definitions are given below verbally and in Agda.
 
 We work in a spartan univalent type theory with Π, Σ, +, Id, 𝟘, 𝟙, ℕ,
 perhaps W-types, universes, propositional-truncation, propositional
-extensionality and function extensionality - univalence is not
-needed. Most of the time full univalence is not needed - propositional
-and functional extenstionality suffice. Sometimes we also consider
-propositional resizing, as an explicit assumption each time it is
-used.
+extensionality and function extensionality. Univalence is not needed,
+and we use it only in the digression on semidecidable propositions
+below. Sometimes we also consider propositional resizing, as an
+explicit assumption each time it is used.
 
 The above notions don't seem to be definable in our spartan univalent
 type theory (but they are definable with higher-inductive
@@ -52,10 +51,10 @@ We have:
   * The free σ-sup-lattice on one generator, if it exists, is also the
     initial σ-frame.
 
-    We have that σ-sup-lattice homomorphisms from the free
+    We have that if a σ-sup-lattice homomorphism from the free
     σ-sup-lattice on one generator into a σ-frame qua σ-sup-lattice
-    automatically preserve finite meets and hence are σ-frame
-    homomorphisms.
+    maps the generator to the top element, then it automatically
+    preserves finite meets and hence is a σ-frame homomorphism.
 
   * Assuming that the free σ-sup-lattice on one generator exists, we
     have that σ-sup-lattices (and hence σ-frames) have joins of
@@ -211,7 +210,9 @@ theorem₄ : Propositional-Resizing
 \end{code}
 
   * We first work with a hypothetical collection of quasidecidable
-    propositions and show that they form the initial σ-frame.
+    propositions and show that they form a dominance and the free
+    σ-sup-lattice on one generator, and hence also the initial σ-frame
+    by theorem₃.
 
     This is in the submodule hypothetical-quasidecidability.
 
@@ -328,7 +329,7 @@ take the intersection of all subsets with 𝟘 and 𝟙 as members and
 closed under countable joins). This exercise is solved below in the
 submodule quasidecidability-construction-from-resizing.
 
-We now assume that there is a such a smallest collection of types,
+We now assume that there is such a smallest collection of types,
 called quasidecidable, satisfying the above closure property. The
 types in this collection are automatically propositions. The
 minimality condition of the collection amounts to an induction
@@ -672,7 +673,7 @@ quasidecidable propositions:
 \end{code}
 
 We now show that QD is the free σ-sup-lattice on one generator. For
-this purpose, we assume that we are give a σ-sup-lattice 𝓐 with a
+this purpose, we assume that we are given a σ-sup-lattice 𝓐 with a
 distinguished element t.
 
 \begin{code}
@@ -800,7 +801,7 @@ proposition-valued predicates only.
 We now have enough constructions and lemmas to show that the type of
 quasidecidable propositions is the free σ-sup-lattice on one
 generator. It remains to show that the function 𝓠 → A induced by the
-initiality lemma is a σ-sup-lattice homomorphism.
+freeness lemma is a σ-sup-lattice homomorphism.
 
 \begin{code}
 
@@ -903,7 +904,7 @@ universes 𝓤 and 𝓥.
 The crucial fact exploited here is that intersections of collections
 of subcollections 𝓐 : 𝓟 (𝓟 X) exist under propositional resizing.
 
-To define the type of quasi-decidable propositions, we take the
+To define the type of quasidecidable propositions, we take the
 intersection of the collections of types satisfying the following
 closure condition:
 
@@ -1038,7 +1039,7 @@ values in any universe 𝓤 rather than the universe 𝓚 as above.
 
 Hence the free σ-sup-lattice on one generator exists under
 propositional resizing: we simply plug the construction of the
-quasidecidable propositions to the above hypothetical development.
+quasidecidable propositions into the above hypothetical development.
 
 \begin{code}
 
@@ -1069,18 +1070,19 @@ This concludes the module quasidecidability-construction-from-resizing.
 The initial σ-frame can also be constructed as a higher-inductive
 type, as is well known.
 
-The σ-sup-lattice on one generator is automatically the initial
+The free σ-sup-lattice on one generator is automatically the initial
 σ-frame. This is shown below.
 
 TODO. Write in Agda some of the proofs of the above reference with
 Cory Knapp, particularly regarding choice. E.g. the semidecidable
-properties form a dominance if and only if a certain particular case
-of countable choice holds.
+propositions form a dominance if and only if a certain particular case
+of countable choice holds. This example has been formalized by Tom de
+Jong in the file NotionsOfDecidability.SemiDecidable.
 
-TODO. This certain particular case of countable choice holds if and
-only if the quasidecidable propositions are semidecidable. This is not
-in the paper, but the methods of proof of the paper should apply more
-or less directly.
+Question. If the quasidecidable propositions exist, is it the case
+that this certain particular case of countable choice holds if and
+only if all quasidecidable propositions are semidecidable? This is not
+in the paper.
 
 Question. Can we construct the collection of quasidecidable
 propositions without resizing and without higher-inductive types other
@@ -1284,7 +1286,7 @@ define joins and their basic properties:
 
 \end{code}
 
-We have that the following characterization of (σ-rec 𝓑 t a) as the
+We have the following characterization of (σ-rec 𝓑 t a) as the
 least upper bound of the weakly constant family λ (_ : a ＝ ⊤) → t:
 
 \begin{code}
@@ -1383,8 +1385,8 @@ In particular, σ-rec preserves σ-rec:
 
 \end{code}
 
-We now derive the existence of binary meets in σ-sup-lattice 𝓐 on one
-generator ⊤ from the above kind of joins.
+We now derive the existence of binary meets in the σ-sup-lattice 𝓐 on
+one generator ⊤ from the above kind of joins.
 
 \begin{code}
 
@@ -1485,8 +1487,8 @@ The intrinsic order coincides with the ∧-semilattice order:
 
 \end{code}
 
-We now show that the the σ-suplat on one generator is also the initial
-σ-frame. The following renaming is annoying.
+We now show that the free σ-sup-lattice on one generator is also the
+initial σ-frame. The following renaming is annoying.
 
 \begin{code}
   open OrderedTypes.sigma-frame fe
@@ -1694,7 +1696,7 @@ Using τ we derive the non-triviality of 𝓐 from that of Ω:
 \end{code}
 
 A crucial property of the map τ is that it reflects top elements (in
-point-free topological terms, this says that τ is dense):
+point-free topological terms, this says that τ is codense):
 
 \begin{code}
 
@@ -1885,9 +1887,9 @@ Hence the composite τ-holds is an embedding of A into the universe 𝓣:
 
 \end{code}
 
-Using this we define the notion of quasidecidability and its required
-properties. We define the quasidecidability of the type P to be the
-type
+Using this we define the notion of quasidecidability and prove its
+required properties. We define the quasidecidability of the type P to
+be the type
 
   fiber τ-holds P,
 
@@ -2242,8 +2244,9 @@ help Agda to solve constraints.
 
 \end{code}
 
-The following generalizes the existence of quasidecidable-indexed
-joins.
+The existence of quasidecidable-indexed joins extends to joins of
+subfamilies of sequences, where the subfamily is selected by a
+q-embedding into ℕ.
 
 \begin{code}
 
@@ -2421,22 +2424,22 @@ theorem₄ {𝓣} {𝓚} ρ = quasidecidable-propositions
 
 TODO.
 
-  * Very little here has to do with the nature of the type ℕ. We never used
-    zero, successor, or induction! (But they are used in
-    OrderedTypes.sigma-sup-lattice to construct binary joins, which are not
-    used here.) Any indexing type replacing ℕ works in the above development,
-    with the definition of σ-sup-lattice generalized to have an arbitrary (but
-    fixed) indexing type in place of ℕ. (We could have multiple indexing types,
-    but this would require a modification of the above development.)
+  * Very little here has to do with the nature of the type ℕ. We never
+    used zero, successor, or induction! (But they are used in
+    OrderedTypes.sigma-sup-lattice to construct binary joins, which
+    are not used here.) Any indexing type in the first universe
+    replacing ℕ works in the above development, with the definition of
+    σ-sup-lattice generalized to have an arbitrary (but fixed) such
+    indexing type in place of ℕ. (We could have multiple indexing
+    types, but this would require a modification of the above
+    development.)
 
   * Define, by induction (or as a W-type) a type similar to the
     Brouwer ordinals, with two constructors 0 and 1 and a formal
-    ℕ-indexed sup operation. We have a unique map to the initial
-    σ-sup-lattice that transforms formal sups into sups and maps 0 to
-    ⊥ and 1 to ⊤. Is this function a surjection (it is definitely not
-    an injection), or what (known) axioms are needed for it to be a
-    surjection? Countable choice suffices. But is it necessary? It
-    seems likely that the choice principle studied in the above paper
-    with Cory Knapp is necessary and sufficient. This principle
-    implies that the quasidecidable propositions agree with the
-    semidecidable ones.
+    ℕ-indexed sup operation. We have a unique map to the free
+    σ-sup-lattice on one generator that transforms formal sups into
+    sups and maps 0 to ⊥ and 1 to ⊤. Is this function a surjection (it
+    is definitely not an injection), or what (known) axioms are needed
+    for it to be a surjection? Countable choice suffices. But is it
+    necessary? Is the choice principle studied in the above paper with
+    Cory Knapp necessary and sufficient?
